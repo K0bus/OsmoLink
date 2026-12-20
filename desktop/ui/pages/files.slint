@@ -1,0 +1,156 @@
+import { Tokens } from "../tokens.slint";
+import { Phone } from "../state.slint";
+import { GlassCard, Icon, Label, IconButton, Page, EmptyState, PageHeader, Button, BatteryBar, ScrollArea } from "../components.slint";
+
+export component FilesPage inherits Page {
+    VerticalLayout {
+        spacing: Tokens.space-lg;
+        PageHeader {
+            title: @tr("Files");
+            subtitle: @tr("Your phone as a network drive, and file transfers");
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    text: @tr("Send a file");
+                    has-icon: true;
+                    icon: @image-url("../icons/send.svg");
+                    clicked => { Phone.send-file(); }
+                }
+            }
+        }
+
+        GlassCard {
+            strong: true;
+            HorizontalLayout {
+                padding: Tokens.space-xl;
+                spacing: Tokens.space-xl;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 64px;
+                        height: 64px;
+                        border-radius: 22px;
+                        background: Tokens.accent-soft;
+                        Icon { source: @image-url("../icons/drive.svg"); tint: Tokens.accent; size: 30px; }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    spacing: Tokens.space-xs;
+                    Label {
+                        text: Phone.fs-mounted ? @tr("Phone storage is mounted") : Phone.fs-available ? @tr("Phone storage") : @tr("Storage access not granted");
+                        font-size: Tokens.font-body-large;
+                        font-weight: 700;
+                    }
+                    Label {
+                        text: Phone.fs-mounted ? Phone.fs-location : Phone.fs-available ? @tr("Mount it to browse your phone in your file manager.") : @tr("Allow “All files access” in OsmoLink on your phone.");
+                        muted: true;
+                        overflow: elide;
+                    }
+                    if Phone.fs-available: VerticalLayout {
+                        spacing: Tokens.space-xs;
+                        padding-top: Tokens.space-sm;
+                        BatteryBar { level: Phone.fs-used * 100; charging: false; }
+                        Label { text: Phone.fs-space; muted: true; font-size: Tokens.font-caption; }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: Tokens.space-sm;
+                    if !Phone.fs-mounted: Button {
+                        text: Phone.fs-busy ? @tr("Mounting…") : @tr("Mount");
+                        primary: true;
+                        enabled: Phone.fs-available && !Phone.fs-busy;
+                        has-icon: true;
+                        icon: @image-url("../icons/drive.svg");
+                        clicked => { Phone.mount-files(); }
+                    }
+                    if Phone.fs-mounted: Button {
+                        text: @tr("Open");
+                        primary: true;
+                        has-icon: true;
+                        icon: @image-url("../icons/external.svg");
+                        clicked => { Phone.open-files(); }
+                    }
+                    if Phone.fs-mounted: Button {
+                        text: @tr("Unmount");
+                        has-icon: true;
+                        icon: @image-url("../icons/eject.svg");
+                        clicked => { Phone.unmount-files(); }
+                    }
+                }
+            }
+        }
+
+        GlassCard {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding: Tokens.space-xl;
+                spacing: Tokens.space-md;
+                HorizontalLayout {
+                    Label { text: @tr("Transfers"); font-size: Tokens.font-title; font-weight: 700; horizontal-stretch: 1; }
+                    Label {
+                        text: @tr("Received in {}", Phone.downloads-dir);
+                        muted: true;
+                        font-size: Tokens.font-caption;
+                        overflow: elide;
+                    }
+                }
+                if Phone.transfers.length == 0: EmptyState {
+                    vertical-stretch: 1;
+                    icon: @image-url("../icons/download.svg");
+                    title: @tr("No transfers");
+                    text: @tr("Files shared from your phone land in your downloads folder.");
+                }
+                if Phone.transfers.length > 0: ScrollArea {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        alignment: start;
+                        spacing: 2px;
+                        for t in Phone.transfers: Rectangle {
+                            height: 58px;
+                            border-radius: Tokens.radius-md;
+                            background: tt.has-hover && t.finished && t.error == "" ? Tokens.glass : transparent;
+                            tt := TouchArea {
+                                mouse-cursor: t.finished && t.error == "" ? pointer : default;
+                                clicked => { if t.finished && t.error == "" { Phone.open-transfer(t.path); } }
+                            }
+                            HorizontalLayout {
+                                padding-left: Tokens.space-sm;
+                                padding-right: Tokens.space-sm;
+                                spacing: Tokens.space-md;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 36px;
+                                        height: 36px;
+                                        border-radius: 12px;
+                                        background: (t.error != "" ? Tokens.danger : Tokens.accent).with-alpha(0.14);
+                                        Icon {
+                                            size: 16px;
+                                            tint: t.error != "" ? Tokens.danger : Tokens.accent;
+                                            source: t.incoming ? @image-url("../icons/download.svg") : @image-url("../icons/send.svg");
+                                        }
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    spacing: 4px;
+                                    Label { text: t.name; font-weight: 600; overflow: elide; }
+                                    if !t.finished: BatteryBar { level: t.progress * 100; charging: false; }
+                                    if t.finished: Label {
+                                        text: t.error != "" ? t.error : t.incoming ? @tr("Received") : @tr("Sent");
+                                        color: t.error != "" ? Tokens.danger : Tokens.text-muted;
+                                        font-size: Tokens.font-caption;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

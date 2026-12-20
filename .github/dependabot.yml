@@ -1,0 +1,25 @@
+# Mises à jour groupées une fois par mois, pour ne pas noyer le dépôt de PR.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      rust: { patterns: ["*"], update-types: [minor, patch] }
+    open-pull-requests-limit: 5
+  - package-ecosystem: pub
+    directory: /android
+    schedule: { interval: monthly }
+    groups:
+      dart: { patterns: ["*"], update-types: [minor, patch] }
+    open-pull-requests-limit: 5
+  - package-ecosystem: gradle
+    directory: /android/android
+    schedule: { interval: monthly }
+    groups:
+      gradle: { patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }

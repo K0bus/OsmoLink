@@ -1,0 +1,12 @@
+/target/
+*.ppm
+.idea/
+.vscode/
+
+# Secrets : clés de signature et fichiers locaux
+key.properties
+*.jks
+*.keystore
+local.properties
+.env
+.env.*

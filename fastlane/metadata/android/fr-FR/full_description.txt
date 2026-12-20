@@ -1,0 +1,20 @@
+<p>OsmoLink relie ton téléphone Android à ton ordinateur (Linux, Windows, macOS), <b>directement</b> : pas de compte, pas de serveur, pas de publicité, pas de pistage. Tout passe en Wi-Fi ou en Bluetooth, chiffré de bout en bout (TLS 1.3 avec clés épinglées à l'appairage).</p>
+
+<p><b>Sur ton ordinateur, tu peux :</b></p>
+<ul>
+<li>lire et envoyer tes SMS, avec tes contacts ;</li>
+<li>voir qui appelle, décrocher, raccrocher, appeler, consulter le journal ;</li>
+<li>recevoir les notifications du téléphone, les ignorer ou y répondre ;</li>
+<li>piloter la musique du téléphone (et le téléphone apparaît comme lecteur multimédia du système) ;</li>
+<li>voir la batterie et l'état du téléphone ;</li>
+<li>partager le presse-papiers, des liens et des fichiers dans les deux sens ;</li>
+<li>parcourir les fichiers du téléphone comme un lecteur réseau ;</li>
+<li>afficher et contrôler l'écran du téléphone ;</li>
+<li>faire sonner le téléphone égaré.</li>
+</ul>
+
+<p><b>Depuis le téléphone :</b> pavé tactile, clavier et télécommande de présentation pour le PC.</p>
+
+<p>Chaque autorisation est expliquée et facultative : tu choisis ce que tu partages. L'application de bureau est disponible sur la page du projet.</p>
+
+<p>L'application demande l'accès aux SMS, aux appels et à tous les fichiers, uniquement pour les transmettre à tes propres ordinateurs appairés. Rien d'autre ne sort du téléphone.</p>

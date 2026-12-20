@@ -1,0 +1,68 @@
+name: 🐞 Bug
+description: Quelque chose ne marche pas / Something is broken
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci ! Une faille de sécurité ne se signale pas ici : voir SECURITY.md.
+        **Masque les numéros, noms et contenus de messages** dans les captures et journaux.
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce qui se passe / What happens
+      description: Et ce que tu attendais à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire / Steps to reproduce
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Fonction / Feature
+      multiple: true
+      options:
+        - Appairage / Pairing
+        - Connexion Wi-Fi / Bluetooth
+        - SMS / MMS
+        - RCS
+        - Appels / Calls
+        - Notifications
+        - Musique / Media
+        - Presse-papiers, fichiers / Clipboard, files
+        - Lecteur réseau / Network drive
+        - Contrôle à distance / Remote control
+        - Miroir d'écran / Screen mirroring
+        - Webcam
+        - Interface / UI
+        - Autre / Other
+  - type: input
+    id: version
+    attributes:
+      label: Version d'OsmoLink
+      placeholder: "0.1.0 (téléphone) / 0.1.0 (PC)"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Téléphone / Phone
+      placeholder: "Pixel 8, Android 16, Google Messages"
+  - type: input
+    id: pc
+    attributes:
+      label: PC
+      placeholder: "Fedora 44 KDE Wayland / Windows 11 / macOS 26"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Journaux / Logs
+      description: Sortie du terminal (`osmolink-desktop` lancé depuis un terminal), sans données personnelles.
+      render: text

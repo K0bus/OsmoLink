@@ -1,0 +1,681 @@
+// Briques visuelles « glass » partagées par tous les écrans.
+
+import { Tokens } from "tokens.slint";
+
+// Fond « aurore » : trois halos en dégradé radial, déjà doux par nature, qui
+// donnent la profondeur que les cartes translucides laissent transparaître.
+export component Aurora inherits Rectangle {
+    background: Tokens.background;
+    animate background { duration: Tokens.motion-slow; easing: ease-out; }
+
+    Rectangle {
+        x: -parent.width * 0.18;
+        y: -parent.height * 0.35;
+        width: parent.width * 0.75;
+        height: self.width;
+        background: @radial-gradient(circle, Tokens.aurora-1.with-alpha(Tokens.dark ? 0.45 : 0.65) 0%, Tokens.aurora-1.with-alpha(0) 68%);
+    }
+
+    Rectangle {
+        x: parent.width * 0.55;
+        y: -parent.height * 0.2;
+        width: parent.width * 0.6;
+        height: self.width;
+        background: @radial-gradient(circle, Tokens.aurora-2.with-alpha(Tokens.dark ? 0.32 : 0.55) 0%, Tokens.aurora-2.with-alpha(0) 68%);
+    }
+
+    Rectangle {
+        x: parent.width * 0.2;
+        y: parent.height * 0.45;
+        width: parent.width * 0.7;
+        height: self.width;
+        background: @radial-gradient(circle, Tokens.aurora-3.with-alpha(Tokens.dark ? 0.28 : 0.5) 0%, Tokens.aurora-3.with-alpha(0) 68%);
+    }
+
+    @children
+}
+
+// Carte translucide : remplissage léger, liseré lumineux, ombre douce.
+export component GlassCard inherits Rectangle {
+    in property <bool> strong: false;
+    in property <length> radius: Tokens.radius-lg;
+
+    border-radius: radius;
+    background: strong ? Tokens.glass-strong : Tokens.glass;
+    border-width: 1px;
+    border-color: Tokens.glass-border;
+    drop-shadow-blur: 32px;
+    drop-shadow-offset-y: 10px;
+    drop-shadow-color: Tokens.shadow;
+    animate background, border-color { duration: Tokens.motion-normal; easing: ease-out; }
+
+    // Reflet sur l'arête supérieure.
+    Rectangle {
+        x: root.radius;
+        y: 0;
+        width: parent.width - 2 * root.radius;
+        height: 1px;
+        background: @linear-gradient(90deg, Tokens.glass-highlight.with-alpha(0) 0%, Tokens.glass-highlight 50%, Tokens.glass-highlight.with-alpha(0) 100%);
+    }
+
+    @children
+}
+
+export component Icon inherits Image {
+    in property <color> tint: Tokens.text;
+    in property <length> size: 20px;
+    width: size;
+    height: size;
+    colorize: tint;
+    image-rendering: smooth;
+}
+
+export component Label inherits Text {
+    in property <bool> muted: false;
+    color: muted ? Tokens.text-muted : Tokens.text;
+    font-size: Tokens.font-body;
+    vertical-alignment: center;
+    animate color { duration: Tokens.motion-normal; }
+}
+
+export component SectionTitle inherits Text {
+    color: Tokens.text-muted;
+    font-size: Tokens.font-caption;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+}
+
+// Entrée de la barre latérale.
+export component NavItem inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <bool> active;
+    in property <int> badge: 0;
+    callback clicked;
+
+    height: 40px;
+    border-radius: Tokens.radius-md;
+    background: active ? Tokens.accent-soft : touch.has-hover ? Tokens.glass : transparent;
+    animate background { duration: Tokens.motion-fast; easing: ease-out; }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: Tokens.space-md;
+        padding-right: Tokens.space-md;
+        spacing: Tokens.space-md;
+
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                source: root.icon;
+                tint: root.active ? Tokens.accent : Tokens.text-muted;
+            }
+        }
+
+        Label {
+            text: root.label;
+            muted: !root.active;
+            font-weight: root.active ? 600 : 500;
+            horizontal-stretch: 1;
+        }
+
+        if root.badge > 0: Rectangle {
+            width: max(20px, badge-text.preferred-width + 12px);
+            height: 20px;
+            border-radius: 10px;
+            background: Tokens.accent;
+            badge-text := Text {
+                text: root.badge;
+                color: Tokens.on-accent;
+                font-size: Tokens.font-caption;
+                font-weight: 700;
+            }
+        }
+    }
+}
+
+// Bouton rond à icône.
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <length> size: 40px;
+    in property <bool> filled: false;
+    in property <string> tooltip;
+    callback clicked;
+
+    width: size;
+    height: size;
+    border-radius: size / 2;
+    background: filled ? Tokens.accent : touch.pressed ? Tokens.glass-strong : touch.has-hover ? Tokens.glass : transparent;
+    border-width: filled ? 0 : 1px;
+    border-color: touch.has-hover ? Tokens.glass-border : transparent;
+    animate background, border-color { duration: Tokens.motion-fast; easing: ease-out; }
+
+    accessible-role: button;
+    accessible-label: tooltip;
+    accessible-action-default => { root.clicked(); }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    Icon {
+        source: root.icon;
+        size: root.size * 0.48;
+        tint: root.filled ? Tokens.on-accent : Tokens.text;
+    }
+}
+
+// Bouton d'action rapide : icône + libellé dans une petite carte.
+export component ActionTile inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    callback clicked;
+
+    min-height: 84px;
+    border-radius: Tokens.radius-md;
+    background: touch.pressed ? Tokens.glass-strong : touch.has-hover ? Tokens.glass : Tokens.glass.transparentize(0.5);
+    border-width: 1px;
+    border-color: Tokens.glass-border;
+    animate background { duration: Tokens.motion-fast; easing: ease-out; }
+
+    accessible-role: button;
+    accessible-label: label;
+    accessible-action-default => { root.clicked(); }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    VerticalLayout {
+        alignment: center;
+        spacing: Tokens.space-sm;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: 18px;
+                background: Tokens.accent-soft;
+                Icon {
+                    source: root.icon;
+                    tint: Tokens.accent;
+                    size: 18px;
+                }
+            }
+        }
+        Label {
+            text: root.label;
+            horizontal-alignment: center;
+            font-size: Tokens.font-caption;
+            font-weight: 500;
+        }
+    }
+}
+
+// Pastille d'état (connecté, Wi-Fi, Bluetooth…).
+export component Pill inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <color> tint: Tokens.accent;
+
+    height: 26px;
+    border-radius: 13px;
+    background: tint.with-alpha(0.14);
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 12px;
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                source: root.icon;
+                tint: root.tint;
+                size: 14px;
+            }
+        }
+        Text {
+            text: root.text;
+            color: root.tint;
+            font-size: Tokens.font-caption;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Jauge de batterie horizontale.
+export component BatteryBar inherits Rectangle {
+    in property <int> level;
+    in property <bool> charging;
+
+    height: 8px;
+    border-radius: 4px;
+    background: Tokens.text.with-alpha(0.08);
+
+    Rectangle {
+        x: 0;
+        width: parent.width * clamp(root.level, 0, 100) / 100;
+        height: parent.height;
+        border-radius: parent.border-radius;
+        background: root.charging ? Tokens.success : root.level <= 15 ? Tokens.danger : Tokens.accent;
+        animate width { duration: Tokens.motion-slow; easing: ease-out; }
+    }
+}
+
+// Bouton texte : `primary` (plein), `danger`, ou discret par défaut.
+export component Button inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <bool> primary: false;
+    in property <bool> danger: false;
+    in property <bool> enabled: true;
+    callback clicked;
+
+    height: 40px;
+    min-width: layout.preferred-width;
+    border-radius: Tokens.radius-md;
+    opacity: enabled ? 1 : 0.5;
+    background: primary ? (touch.pressed ? Tokens.accent.darker(0.15) : touch.has-hover ? Tokens.accent.brighter(0.08) : Tokens.accent)
+        : danger ? Tokens.danger.with-alpha(touch.has-hover ? 0.22 : 0.14)
+        : touch.pressed ? Tokens.glass-strong : touch.has-hover ? Tokens.glass-strong.transparentize(0.3) : Tokens.glass;
+    border-width: primary ? 0 : 1px;
+    border-color: danger ? Tokens.danger.with-alpha(0.3) : Tokens.glass-border;
+    animate background { duration: Tokens.motion-fast; easing: ease-out; }
+
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { if enabled { root.clicked(); } }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    layout := HorizontalLayout {
+        padding-left: Tokens.space-lg;
+        padding-right: Tokens.space-lg;
+        spacing: Tokens.space-sm;
+        alignment: center;
+        if root.has-icon: VerticalLayout {
+            alignment: center;
+            Icon {
+                source: root.icon;
+                size: 16px;
+                tint: root.primary ? Tokens.on-accent : root.danger ? Tokens.danger : Tokens.text;
+            }
+        }
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            font-size: Tokens.font-body;
+            font-weight: 600;
+            color: root.primary ? Tokens.on-accent : root.danger ? Tokens.danger : Tokens.text;
+        }
+    }
+}
+
+// Champ de saisie sur fond de verre.
+export component GlassInput inherits Rectangle {
+    in property <string> placeholder;
+    in-out property <string> text;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <bool> multiline: false;
+    callback accepted(string);
+    callback edited(string);
+    public function focus-input() { input.focus(); }
+    public function clear() { input.text = ""; }
+
+    height: multiline ? max(42px, input.preferred-height + 20px) : 42px;
+    border-radius: Tokens.radius-md;
+    background: Tokens.glass;
+    border-width: 1px;
+    border-color: input.has-focus ? Tokens.accent : Tokens.glass-border;
+    animate border-color { duration: Tokens.motion-fast; }
+
+    HorizontalLayout {
+        padding-left: Tokens.space-md;
+        padding-right: Tokens.space-md;
+        spacing: Tokens.space-sm;
+        if root.has-icon: VerticalLayout {
+            alignment: center;
+            Icon { source: root.icon; size: 16px; tint: Tokens.text-muted; }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            input := TextInput {
+                y: (parent.height - self.height) / 2;
+                width: 100%;
+                height: root.multiline ? self.preferred-height : parent.height;
+                text <=> root.text;
+                color: Tokens.text;
+                font-size: Tokens.font-body;
+                vertical-alignment: center;
+                single-line: !root.multiline;
+                wrap: root.multiline ? word-wrap : no-wrap;
+                selection-background-color: Tokens.accent.with-alpha(0.3);
+                selection-foreground-color: Tokens.text;
+                accepted => { root.accepted(self.text); }
+                edited => { root.edited(self.text); }
+            }
+            Text {
+                visible: root.text == "";
+                x: 0;
+                width: 100%;
+                height: 100%;
+                text: root.placeholder;
+                color: Tokens.text-muted;
+                font-size: Tokens.font-body;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+    }
+}
+
+// Interrupteur.
+export component Toggle inherits Rectangle {
+    in-out property <bool> checked;
+    callback toggled(bool);
+
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: checked ? Tokens.accent : Tokens.text.with-alpha(0.14);
+    animate background { duration: Tokens.motion-normal; easing: ease-out; }
+    accessible-role: checkbox;
+    accessible-checkable: true;
+    accessible-checked: checked;
+    accessible-action-default => { root.checked = !root.checked; root.toggled(root.checked); }
+
+    Rectangle {
+        width: 20px;
+        height: 20px;
+        y: 3px;
+        x: root.checked ? parent.width - self.width - 3px : 3px;
+        border-radius: 10px;
+        background: white;
+        drop-shadow-blur: 4px;
+        drop-shadow-color: #0000002a;
+        animate x { duration: Tokens.motion-normal; easing: ease-out; }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.checked = !root.checked; root.toggled(root.checked); }
+    }
+}
+
+// Pastille d'avatar : photo ou initiale.
+export component Avatar inherits Rectangle {
+    in property <string> initial;
+    in property <image> photo;
+    in property <bool> has-photo;
+    in property <length> size: 40px;
+    in property <color> tint: Tokens.accent;
+
+    width: size;
+    height: size;
+    border-radius: size / 2;
+    clip: true;
+    background: root.tint.with-alpha(0.16);
+
+    if !root.has-photo: Text {
+        text: root.initial;
+        color: root.tint;
+        font-size: root.size * 0.4;
+        font-weight: 700;
+    }
+    if root.has-photo: Image {
+        width: 100%;
+        height: 100%;
+        source: root.photo;
+        image-fit: cover;
+    }
+}
+
+// Curseur horizontal (position de lecture, volume).
+export component Slider inherits Rectangle {
+    in-out property <float> value; // 0..1
+    callback changed(float);
+    callback released(float);
+
+    height: 20px;
+    property <float> shown: touch.pressed ? clamp(touch.mouse-x / self.width, 0, 1) : value;
+
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        height: 4px;
+        border-radius: 2px;
+        background: Tokens.text.with-alpha(0.1);
+    }
+    Rectangle {
+        x: 0;
+        y: (parent.height - self.height) / 2;
+        width: parent.width * root.shown;
+        height: 4px;
+        border-radius: 2px;
+        background: Tokens.accent;
+    }
+    Rectangle {
+        x: parent.width * root.shown - self.width / 2;
+        y: (parent.height - self.height) / 2;
+        width: touch.has-hover || touch.pressed ? 14px : 10px;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: Tokens.accent;
+        animate width { duration: Tokens.motion-fast; }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        moved => { root.changed(clamp(self.mouse-x / root.width, 0, 1)); }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.up {
+                root.value = clamp(self.mouse-x / root.width, 0, 1);
+                root.released(root.value);
+            }
+        }
+    }
+}
+
+// Zone défilante verticale avec barre fine.
+export component ScrollArea inherits Flickable {
+    in property <bool> stick-to-bottom: false;
+    interactive: false;
+
+    changed content-height => {
+        if root.stick-to-bottom {
+            root.content-y = min(0px, root.height - root.content-height);
+        }
+    }
+
+    TouchArea {
+        scroll-event(e) => {
+            root.content-y = clamp(root.content-y + e.delta-y, min(0px, root.height - root.content-height), 0px);
+            accept
+        }
+    }
+    @children
+
+    if root.content-height > root.height: Rectangle {
+        x: root.width - 6px;
+        y: -root.content-y * root.height / root.content-height;
+        width: 3px;
+        height: max(24px, root.height * root.height / root.content-height);
+        border-radius: 1.5px;
+        background: Tokens.text.with-alpha(0.18);
+    }
+}
+
+// Titre de page.
+export component PageHeader inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> subtitle;
+    padding-top: Tokens.space-sm;
+    padding-left: Tokens.space-xs;
+    spacing: Tokens.space-md;
+    VerticalLayout {
+        alignment: center;
+        spacing: 2px;
+        Text {
+            text: root.title;
+            color: Tokens.text;
+            font-size: Tokens.font-headline;
+            font-weight: 700;
+        }
+        if root.subtitle != "": Text {
+            text: root.subtitle;
+            color: Tokens.text-muted;
+            font-size: Tokens.font-body;
+        }
+    }
+    Rectangle { horizontal-stretch: 1; }
+    @children
+}
+
+// Écran vide (aucune donnée).
+export component EmptyState inherits VerticalLayout {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> text;
+    alignment: center;
+    spacing: Tokens.space-md;
+    HorizontalLayout {
+        alignment: center;
+        Rectangle {
+            width: 64px;
+            height: 64px;
+            border-radius: 22px;
+            background: Tokens.accent-soft;
+            Icon { source: root.icon; tint: Tokens.accent; size: 28px; }
+        }
+    }
+    Text {
+        text: root.title;
+        color: Tokens.text;
+        font-size: Tokens.font-body-large;
+        font-weight: 650;
+        horizontal-alignment: center;
+    }
+    Text {
+        text: root.text;
+        color: Tokens.text-muted;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+}
+
+// Apparition douce d'une page : fondu et léger glissement.
+export component Page inherits Rectangle {
+    in property <bool> shown;
+    opacity: shown ? 1 : 0;
+    visible: self.opacity > 0.01;
+    y: shown ? 0 : 10px;
+    animate opacity, y { duration: Tokens.motion-normal; easing: ease-out; }
+}
+
+// Alerte quand le pare-feu de ce PC empêche le téléphone de se connecter.
+export component FirewallNotice inherits Rectangle {
+    in property <int> state;
+    callback allow();
+    visible: root.state == 1 || root.state == 2 || root.state == 3;
+    height: self.visible ? lay.preferred-height : 0;
+    border-radius: Tokens.radius-md;
+    background: Tokens.warning.with-alpha(0.12);
+    border-width: 1px;
+    border-color: Tokens.warning.with-alpha(0.35);
+    lay := HorizontalLayout {
+        padding: Tokens.space-md;
+        spacing: Tokens.space-md;
+        VerticalLayout {
+            alignment: center;
+            Icon { source: @image-url("icons/shield.svg"); tint: Tokens.warning; size: 22px; }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 2px;
+            Label {
+                text: root.state == 2 ? @tr("A firewall is active on this PC") : @tr("The firewall of this PC blocks OsmoLink");
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            Label {
+                text: @tr("Your phone cannot connect until port 47120 is allowed. Your administrator password will be asked.");
+                muted: true;
+                font-size: Tokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Button {
+                text: root.state == 3 ? @tr("Allowing…") : @tr("Allow");
+                primary: true;
+                enabled: root.state != 3;
+                clicked => { root.allow(); }
+            }
+        }
+    }
+}
+
+// Sélecteur à deux ou trois onglets, en pilule.
+export component Tabs inherits Rectangle {
+    in property <[string]> labels;
+    in-out property <int> current;
+    callback changed(int);
+    height: 34px;
+    border-radius: 17px;
+    background: Tokens.text.with-alpha(0.06);
+    HorizontalLayout {
+        padding: 3px;
+        spacing: 2px;
+        for l[i] in root.labels: Rectangle {
+            horizontal-stretch: 1;
+            border-radius: 14px;
+            background: root.current == i ? Tokens.glass-strong : ta.has-hover ? Tokens.glass : transparent;
+            drop-shadow-blur: root.current == i ? 6px : 0;
+            drop-shadow-color: #00000018;
+            animate background { duration: Tokens.motion-fast; }
+            ta := TouchArea { mouse-cursor: pointer; clicked => { root.current = i; root.changed(i); } }
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                Text {
+                    text: l;
+                    color: root.current == i ? Tokens.text : Tokens.text-muted;
+                    font-size: Tokens.font-caption;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+            }
+        }
+    }
+}
+
+// Petite étiquette de canal (SMS, RCS, MMS).
+export component ChannelTag inherits Rectangle {
+    in property <string> text;
+    in property <bool> strong;
+    height: 16px;
+    width: t.preferred-width + 10px;
+    border-radius: 8px;
+    background: root.strong ? Tokens.accent.with-alpha(0.16) : Tokens.text.with-alpha(0.08);
+    t := Text {
+        text: root.text;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        color: root.strong ? Tokens.accent : Tokens.text-muted;
+    }
+}

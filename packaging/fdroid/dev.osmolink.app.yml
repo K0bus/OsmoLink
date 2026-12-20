@@ -1,0 +1,50 @@
+# Recette pour fdroiddata (metadata/dev.osmolink.app.yml).
+# Mise à jour automatique : F-Droid suit les étiquettes vX.Y.Z (UpdateCheckMode: Tags).
+Categories:
+  - Connectivity
+  - System
+License: GPL-3.0-or-later
+SourceCode: https://github.com/K0bus/OsmoLink
+IssueTracker: https://github.com/K0bus/OsmoLink/issues
+Changelog: https://github.com/K0bus/OsmoLink/blob/main/CHANGELOG.md
+
+AutoName: OsmoLink
+
+RepoType: git
+Repo: https://github.com/K0bus/OsmoLink.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 100
+    commit: v0.1.0
+    subdir: android
+    sudo:
+      - apt-get update
+      - apt-get install -y -t bookworm-backports openjdk-21-jdk-headless
+    output: build/app/outputs/flutter-apk/app-release.apk
+    srclibs:
+      - flutter@stable
+      - rustup@1.27.1
+    rm:
+      - android/ios
+      - android/macos
+      - android/windows
+      - android/linux
+      - android/web
+    prebuild:
+      - $$rustup$$/rustup-init.sh -y --profile minimal
+      - source $HOME/.cargo/env
+      - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get
+    scanignore:
+      - android/rust/target
+    build:
+      - source $HOME/.cargo/env
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi=false
+    ndk: r28c
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 100

@@ -1,0 +1,96 @@
+name: CI
+
+# Vérifie chaque pull request et chaque commit sur main : formatage, lint,
+# tests et compilation sur les trois systèmes de bureau et Android.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  FLUTTER_VERSION: "3.50.3"
+
+jobs:
+  coherence:
+    name: Versions et fichiers générés
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Même version partout
+        run: python3 scripts/version.py --check
+      - name: Fichiers générés à jour
+        run: |
+          python3 design/generate.py
+          python3 desktop/lang/update.py
+          git diff --exit-code || { echo "::error::Lance design/generate.py et desktop/lang/update.py puis commite le résultat."; exit 1; }
+      - name: Traductions du bureau complètes
+        run: |
+          missing=$(python3 - <<'EOF'
+          import re
+          po = open("desktop/lang/fr/LC_MESSAGES/osmolink-desktop.po", encoding="utf-8").read()
+          pairs = re.findall(r'msgid "((?:[^"\\]|\\.)*)"\nmsgstr "((?:[^"\\]|\\.)*)"', po)
+          print("\n".join(i for i, s in pairs if i and not s))
+          EOF
+          )
+          if [ -n "$missing" ]; then echo "::error::Chaînes non traduites :"; echo "$missing"; exit 1; fi
+
+  rust:
+    name: Cœur et bureau (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Dépendances système (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev libdbus-1-dev
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --features osmolink-core/webdav-server -- -D warnings
+      - run: cargo test --workspace --features osmolink-core/webdav-server
+
+  android:
+    name: Application Android
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: osmolink-debug-apk
+          path: android/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.osmolink.OsmoLink</id>
+  <name>OsmoLink</name>
+  <summary>Your phone on your PC, with no cloud</summary>
+  <summary xml:lang="fr">Ton téléphone sur ton PC, sans cloud</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description>
+    <p>OsmoLink links your Android phone to your computer directly, over Wi-Fi or Bluetooth, end-to-end encrypted. No account, no server, no ads, no tracking.</p>
+    <p xml:lang="fr">OsmoLink relie ton téléphone Android à ton ordinateur directement, en Wi-Fi ou en Bluetooth, chiffré de bout en bout. Sans compte, sans serveur, sans publicité, sans pistage.</p>
+    <ul>
+      <li>Texts, calls and call log</li>
+      <li>Notifications with quick reply</li>
+      <li>Music control and system media integration</li>
+      <li>Clipboard, links and files both ways, network drive</li>
+      <li>Screen mirroring and remote control</li>
+    </ul>
+  </description>
+  <url type="homepage">https://github.com/K0bus/OsmoLink</url>
+  <url type="bugtracker">https://github.com/K0bus/OsmoLink/issues</url>
+  <url type="vcs-browser">https://github.com/K0bus/OsmoLink</url>
+  <developer id="io.github.k0bus">
+    <name>K0bus</name>
+  </developer>
+  <launchable type="desktop-id">dev.osmolink.OsmoLink.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-21"/>
+  </releases>
+</component>

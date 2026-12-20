@@ -1,0 +1,220 @@
+import { Tokens } from "../tokens.slint";
+import { Phone } from "../state.slint";
+import { GlassCard, Icon, Label, IconButton, Page, EmptyState, PageHeader, Button, Pill, Toggle, Tabs } from "../components.slint";
+
+export component RemotePage inherits Page {
+    HorizontalLayout {
+        spacing: Tokens.space-lg;
+
+        // Miroir d'écran
+        GlassCard {
+            horizontal-stretch: 1;
+            strong: true;
+            VerticalLayout {
+                padding: Tokens.space-xl;
+                spacing: Tokens.space-md;
+                HorizontalLayout {
+                    spacing: Tokens.space-md;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Label { text: @tr("Screen mirroring"); font-size: Tokens.font-title; font-weight: 700; }
+                        Label { text: @tr("See and control your phone screen."); muted: true; }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    VerticalLayout {
+                        alignment: center;
+                        if !Phone.mirroring: Button {
+                            text: @tr("Start");
+                            primary: true;
+                            has-icon: true;
+                            icon: @image-url("../icons/cast.svg");
+                            clicked => { Phone.start-mirror(); }
+                        }
+                        if Phone.mirroring: Button {
+                            text: @tr("Stop");
+                            danger: true;
+                            clicked => { Phone.stop-mirror(); }
+                        }
+                    }
+                }
+                Rectangle {
+                    vertical-stretch: 1;
+                    if !Phone.mirroring: EmptyState {
+                        width: 100%;
+                        height: 100%;
+                        icon: @image-url("../icons/cast.svg");
+                        title: @tr("Your phone, on your screen");
+                        text: @tr("Your phone will ask you to confirm before sharing its screen.");
+                    }
+                    if Phone.mirroring: screen := Rectangle {
+                        property <length> h: min(parent.height - 56px, (parent.width) / max(0.1, Phone.screen-ratio));
+                        width: self.h * Phone.screen-ratio;
+                        height: self.h;
+                        y: 0;
+                        border-radius: 22px;
+                        clip: true;
+                        background: black;
+                        Image {
+                            width: 100%;
+                            height: 100%;
+                            source: Phone.screen;
+                            image-fit: contain;
+                        }
+                        TouchArea {
+                            mouse-cursor: pointer;
+                            pointer-event(e) => {
+                                if e.button == PointerEventButton.left {
+                                    if e.kind == PointerEventKind.down {
+                                        Phone.screen-touch(0, self.mouse-x / self.width, self.mouse-y / self.height);
+                                    } else if e.kind == PointerEventKind.up {
+                                        Phone.screen-touch(2, self.mouse-x / self.width, self.mouse-y / self.height);
+                                    }
+                                }
+                            }
+                            moved => {
+                                if self.pressed {
+                                    Phone.screen-touch(1, clamp(self.mouse-x / self.width, 0, 1), clamp(self.mouse-y / self.height, 0, 1));
+                                }
+                            }
+                            scroll-event(e) => {
+                                Phone.screen-touch(3, self.mouse-x / self.width, e.delta-y / self.height);
+                                accept
+                            }
+                        }
+                    }
+                    if Phone.mirroring: HorizontalLayout {
+                        y: parent.height - 44px;
+                        height: 44px;
+                        alignment: center;
+                        spacing: Tokens.space-lg;
+                        IconButton { icon: @image-url("../icons/nav-back.svg"); tooltip: @tr("Back"); clicked => { Phone.screen-nav("back"); } }
+                        IconButton { icon: @image-url("../icons/nav-home.svg"); tooltip: @tr("Home"); clicked => { Phone.screen-nav("home"); } }
+                        IconButton { icon: @image-url("../icons/nav-recents.svg"); tooltip: @tr("Recent apps"); clicked => { Phone.screen-nav("recents"); } }
+                    }
+                }
+            }
+        }
+
+        Flickable {
+          width: 340px;
+          content-height: side.preferred-height;
+          side := VerticalLayout {
+            width: 340px;
+            spacing: Tokens.space-lg;
+
+            GlassCard {
+                VerticalLayout {
+                    padding: Tokens.space-xl;
+                    spacing: Tokens.space-md;
+                    HorizontalLayout {
+                        spacing: Tokens.space-md;
+                        VerticalLayout { alignment: center; Icon { source: @image-url("../icons/camera.svg"); tint: Tokens.accent; size: 22px; } }
+                        Label { text: @tr("Phone camera as webcam"); font-size: Tokens.font-body-large; font-weight: 700; horizontal-stretch: 1; wrap: word-wrap; }
+                        Pill { text: @tr("Beta"); icon: @image-url("../icons/info.svg"); tint: Tokens.warning; }
+                    }
+                    Label { text: Phone.webcam-status; muted: true; wrap: word-wrap; }
+                    if Phone.webcam-supported: Tabs {
+                        labels: [@tr("Front camera"), @tr("Back camera")];
+                        current <=> Phone.webcam-facing;
+                    }
+                    if Phone.webcam-supported && Phone.webcam == 0: Button {
+                        text: @tr("Use as webcam");
+                        primary: true;
+                        has-icon: true;
+                        icon: @image-url("../icons/camera.svg");
+                        clicked => { Phone.webcam-start(); }
+                    }
+                    if Phone.webcam == 1: Button { text: @tr("Starting…"); enabled: false; }
+                    if Phone.webcam == 2: Button {
+                        text: @tr("Stop the webcam");
+                        danger: true;
+                        clicked => { Phone.webcam-stop(); }
+                    }
+                }
+            }
+
+            GlassCard {
+                VerticalLayout {
+                    padding: Tokens.space-xl;
+                    spacing: Tokens.space-md;
+                    HorizontalLayout {
+                        spacing: Tokens.space-md;
+                        VerticalLayout { alignment: center; Icon { source: @image-url("../icons/mouse.svg"); tint: Tokens.accent; size: 22px; } }
+                        Label { text: @tr("Phone as touchpad"); font-size: Tokens.font-body-large; font-weight: 700; }
+                    }
+                    Label {
+                        text: @tr("Open the “Remote” tab on your phone to move the pointer, type, scroll or drive a presentation on this computer.");
+                        muted: true;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            GlassCard {
+                VerticalLayout {
+                    padding: Tokens.space-xl;
+                    spacing: Tokens.space-md;
+                    HorizontalLayout {
+                        spacing: Tokens.space-md;
+                        VerticalLayout { alignment: center; Icon { source: @image-url("../icons/ring.svg"); tint: Tokens.accent; size: 22px; } }
+                        Label { text: @tr("Find my phone"); font-size: Tokens.font-body-large; font-weight: 700; }
+                    }
+                    Label { text: @tr("Rings at full volume, even in silent mode."); muted: true; wrap: word-wrap; }
+                    Button { text: @tr("Ring phone"); clicked => { Phone.ring-phone(); } }
+                }
+            }
+
+            GlassCard {
+                VerticalLayout {
+                    padding: Tokens.space-xl;
+                    spacing: Tokens.space-md;
+                    HorizontalLayout {
+                        spacing: Tokens.space-md;
+                        VerticalLayout { alignment: center; Icon { source: @image-url("../icons/headset.svg"); tint: Tokens.accent; size: 22px; } }
+                        Label { text: @tr("Call audio on this PC"); font-size: Tokens.font-body-large; font-weight: 700; horizontal-stretch: 1; }
+                        Pill { text: @tr("Beta"); icon: @image-url("../icons/info.svg"); tint: Tokens.warning; }
+                    }
+                    Label {
+                        text: Phone.call-audio-status;
+                        muted: true;
+                        wrap: word-wrap;
+                    }
+                    if Phone.call-audio-pairable: Button {
+                        text: @tr("Pair over Bluetooth");
+                        has-icon: true;
+                        icon: @image-url("../icons/bluetooth.svg");
+                        clicked => { Phone.pair-bluetooth(); }
+                    }
+                    if Phone.call-audio-available: HorizontalLayout {
+                        spacing: Tokens.space-md;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            Label { text: @tr("Automatically during calls"); }
+                            Label { text: @tr("Your voice and your caller's go through this PC."); muted: true; font-size: Tokens.font-caption; wrap: word-wrap; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Toggle {
+                                checked <=> Phone.call-audio-auto;
+                                toggled => { Phone.settings-changed(); }
+                            }
+                        }
+                    }
+                    if Phone.call-audio-available && !Phone.call-audio-connected: Button {
+                        text: @tr("Use this PC for calls");
+                        has-icon: true;
+                        icon: @image-url("../icons/bluetooth.svg");
+                        clicked => { Phone.connect-call-audio(); }
+                    }
+                    if Phone.call-audio-connected: Button {
+                        text: @tr("Stop using this PC");
+                        clicked => { Phone.disconnect-call-audio(); }
+                    }
+                }
+            }
+          }
+        }
+    }
+}

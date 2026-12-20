@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>OsmoLink</short>
+  <description>Liaison chiffrée entre ton téléphone et ce PC (OsmoLink) : port de connexion et découverte mDNS.</description>
+  <port protocol="tcp" port="47120"/>
+  <port protocol="udp" port="5353"/>
+</service>

@@ -1,0 +1,1 @@
+Première version : SMS, appels, notifications, musique, presse-papiers, fichiers, lecteur réseau, contrôle à distance, miroir d'écran, Bluetooth.

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=OsmoLink
+GenericName=Phone link
+GenericName[fr]=Liaison avec le téléphone
+Comment=Texts, calls, notifications and files from your phone
+Comment[fr]=SMS, appels, notifications et fichiers de ton téléphone
+Exec=osmolink-desktop
+Icon=dev.osmolink.OsmoLink
+Terminal=false
+Categories=Utility;TelephonyTools;
+Keywords=phone;android;sms;kde connect;
+Keywords[fr]=téléphone;android;sms;appels;
+StartupWMClass=osmolink-desktop

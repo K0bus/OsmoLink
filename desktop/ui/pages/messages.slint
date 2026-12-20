@@ -1,0 +1,345 @@
+import { Tokens } from "../tokens.slint";
+import { Phone, MessageItem } from "../state.slint";
+import { GlassCard, Icon, Label, IconButton, Page, GlassInput, Avatar, ScrollArea, EmptyState, Button, Tabs, ChannelTag } from "../components.slint";
+
+component ThreadRow inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <string> time;
+    in property <int> unread;
+    in property <string> initial;
+    in property <image> avatar;
+    in property <bool> has-avatar;
+    in property <bool> selected;
+    in property <string> channel;
+    callback clicked;
+
+    height: 64px;
+    border-radius: Tokens.radius-md;
+    background: selected ? Tokens.accent-soft : touch.has-hover ? Tokens.glass : transparent;
+    animate background { duration: Tokens.motion-fast; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+
+    HorizontalLayout {
+        padding-left: Tokens.space-sm;
+        padding-right: Tokens.space-sm;
+        spacing: Tokens.space-md;
+        VerticalLayout { alignment: center; Avatar { initial: root.initial; photo: root.avatar; has-photo: root.has-avatar; } }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 2px;
+            HorizontalLayout {
+                spacing: Tokens.space-xs;
+                Label { text: root.title; font-weight: root.unread > 0 ? 700 : 600; overflow: elide; horizontal-stretch: 1; }
+                if root.channel != "": VerticalLayout { alignment: center; ChannelTag { text: root.channel; strong: root.channel == "RCS"; } }
+                Label { text: root.time; muted: true; font-size: Tokens.font-caption; }
+            }
+            HorizontalLayout {
+                spacing: Tokens.space-sm;
+                Label {
+                    text: root.subtitle;
+                    muted: root.unread == 0;
+                    font-size: Tokens.font-caption;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+                if root.unread > 0: Rectangle {
+                    width: max(18px, n.preferred-width + 10px);
+                    height: 18px;
+                    border-radius: 9px;
+                    background: Tokens.accent;
+                    n := Text { text: root.unread; color: Tokens.on-accent; font-size: 11px; font-weight: 700; }
+                }
+            }
+        }
+    }
+}
+
+component Bubble inherits HorizontalLayout {
+    in property <MessageItem> item;
+    // RCS : bulle pleine ; SMS envoyé : bulle teintée, pour les distinguer.
+    property <bool> rich: item.outgoing && !item.failed && item.channel == "RCS";
+    property <color> fg: root.rich ? Tokens.on-accent : Tokens.text;
+    alignment: item.outgoing ? end : start;
+    padding-left: item.outgoing ? 80px : 0;
+    padding-right: item.outgoing ? 0 : 80px;
+
+    Rectangle {
+        border-radius: 18px;
+        background: item.failed ? Tokens.danger.with-alpha(0.18)
+            : root.rich ? Tokens.accent
+            : item.outgoing ? Tokens.accent.with-alpha(0.2)
+            : Tokens.glass-strong;
+        border-width: item.outgoing && !item.failed ? 0 : 1px;
+        border-color: Tokens.glass-border;
+        opacity: item.pending ? 0.6 : 1;
+        animate opacity { duration: Tokens.motion-normal; }
+        VerticalLayout {
+            padding-left: 14px;
+            padding-right: 14px;
+            padding-top: 9px;
+            padding-bottom: 7px;
+            spacing: 3px;
+            if item.sender != "" && !item.outgoing: Text {
+                text: item.sender;
+                font-size: Tokens.font-caption;
+                font-weight: 700;
+                color: Tokens.accent;
+            }
+            if item.has-image: Rectangle {
+                height: min(1px * root.item.image.height, 240px);
+                width: self.height * root.item.image.width / max(1, root.item.image.height);
+                border-radius: 12px;
+                clip: true;
+                Image { width: 100%; height: 100%; source: root.item.image; image-fit: cover; }
+            }
+            if item.body != "": Text {
+                text: item.body;
+                wrap: word-wrap;
+                color: root.fg;
+                font-size: Tokens.font-body;
+                max-width: 460px;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 6px;
+                Text {
+                    text: item.failed ? @tr("Not sent") : item.pending ? @tr("Sending…") : item.time;
+                    font-size: 11px;
+                    vertical-alignment: center;
+                    color: root.rich ? Tokens.on-accent.with-alpha(0.75) : Tokens.text-muted;
+                }
+                if item.channel != "" && !item.pending && !item.failed: Text {
+                    text: item.channel;
+                    font-size: 9px;
+                    font-weight: 700;
+                    letter-spacing: 0.6px;
+                    vertical-alignment: center;
+                    color: root.rich ? Tokens.on-accent.with-alpha(0.75) : Tokens.text-muted;
+                }
+            }
+        }
+    }
+}
+
+
+export component MessagesPage inherits Page {
+
+    HorizontalLayout {
+        spacing: Tokens.space-lg;
+
+        // Liste des conversations
+        GlassCard {
+            width: 320px;
+            VerticalLayout {
+                padding: Tokens.space-lg;
+                spacing: Tokens.space-md;
+                HorizontalLayout {
+                    spacing: Tokens.space-sm;
+                    Label { text: @tr("Messages"); font-size: Tokens.font-title; font-weight: 700; horizontal-stretch: 1; }
+                    IconButton { icon: @image-url("../icons/refresh.svg"); size: 34px; tooltip: @tr("Refresh"); clicked => { Phone.refresh-threads(); } }
+                    IconButton {
+                        icon: @image-url("../icons/plus.svg");
+                        size: 34px;
+                        filled: true;
+                        tooltip: @tr("New message");
+                        clicked => { Phone.composing-new = true; Phone.open-thread(""); }
+                    }
+                }
+                GlassInput {
+                    placeholder: @tr("Search");
+                    has-icon: true;
+                    icon: @image-url("../icons/search.svg");
+                    edited(t) => { Phone.filter-threads(t); }
+                }
+                Tabs {
+                    labels: [@tr("Conversations"), Phone.filtered-count > 0 ? @tr("Filtered ({})", Phone.filtered-count) : @tr("Filtered")];
+                    current <=> Phone.threads-tab;
+                    changed(i) => { Phone.set-threads-tab(i); }
+                }
+                ScrollArea {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        spacing: 2px;
+                        alignment: start;
+                        for t in Phone.threads: ThreadRow {
+                            title: t.title;
+                            subtitle: t.subtitle;
+                            time: t.time;
+                            unread: t.unread;
+                            initial: t.initial;
+                            avatar: t.avatar;
+                            has-avatar: t.has-avatar;
+                            channel: t.channel;
+                            selected: t.id == Phone.current-thread && !Phone.composing-new;
+                            clicked => { Phone.composing-new = false; Phone.open-thread(t.id); }
+                        }
+                    }
+                }
+                if Phone.threads.length == 0 && !Phone.threads-loading: Label {
+                    text: Phone.threads-tab == 1 ? @tr("Messages from unknown numbers you never answered, and those you mark as spam, are kept here.") : @tr("No conversations yet.");
+                    wrap: word-wrap;
+                    muted: true;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+
+        // Conversation
+        GlassCard {
+            horizontal-stretch: 1;
+            if Phone.current-thread == "" && !Phone.composing-new: EmptyState {
+                icon: @image-url("../icons/messages.svg");
+                title: @tr("Your conversations");
+                text: @tr("Choose a conversation or start a new one.");
+            }
+            if Phone.current-thread != "" || Phone.composing-new: VerticalLayout {
+                padding: Tokens.space-lg;
+                spacing: Tokens.space-md;
+
+                if !Phone.composing-new: HorizontalLayout {
+                    spacing: Tokens.space-md;
+                    padding-bottom: Tokens.space-sm;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        Label { text: Phone.current-title; font-size: Tokens.font-body-large; font-weight: 700; }
+                        Label { text: Phone.current-addresses; muted: true; font-size: Tokens.font-caption; }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    VerticalLayout {
+                        alignment: center;
+                        IconButton {
+                            icon: @image-url("../icons/shield.svg");
+                            tooltip: Phone.current-filtered ? @tr("Not spam") : @tr("Mark as spam");
+                            clicked => { Phone.mark-spam(!Phone.current-filtered); }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        IconButton {
+                            icon: @image-url("../icons/phone.svg");
+                            tooltip: @tr("Call");
+                            clicked => { Phone.dial(Phone.current-addresses); }
+                        }
+                    }
+                }
+                if Phone.composing-new: VerticalLayout {
+                    spacing: Tokens.space-sm;
+                    Label { text: @tr("New message"); font-size: Tokens.font-body-large; font-weight: 700; }
+                    if Phone.recipients.length > 0: HorizontalLayout {
+                        spacing: Tokens.space-xs;
+                        alignment: start;
+                        for r[i] in Phone.recipients: Rectangle {
+                            height: 30px;
+                            width: chip.preferred-width;
+                            border-radius: 15px;
+                            background: Tokens.accent-soft;
+                            chip := HorizontalLayout {
+                                padding-left: 4px;
+                                padding-right: 6px;
+                                spacing: 6px;
+                                VerticalLayout { alignment: center; Avatar { size: 22px; initial: r.initial; photo: r.photo; has-photo: r.has-photo; } }
+                                Text {
+                                    text: r.name != "" ? r.name : r.number;
+                                    color: Tokens.text;
+                                    font-size: Tokens.font-caption;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                                Rectangle {
+                                    width: 18px;
+                                    Text { text: "×"; color: Tokens.text-muted; font-size: 15px; }
+                                    TouchArea { mouse-cursor: pointer; clicked => { Phone.remove-recipient(i); } }
+                                }
+                            }
+                        }
+                    }
+                    recipient := GlassInput {
+                        text <=> Phone.compose-to;
+                        placeholder: Phone.recipients.length == 0 ? @tr("Name or number, then Enter") : @tr("Add a recipient");
+                        edited(t) => { Phone.search-contacts(t); }
+                        accepted(t) => { Phone.add-recipient(t); }
+                    }
+                    if Phone.contacts.length > 0: GlassCard {
+                        radius: Tokens.radius-md;
+                        VerticalLayout {
+                            padding: Tokens.space-xs;
+                            for c in Phone.contacts: Rectangle {
+                                height: 44px;
+                                border-radius: Tokens.radius-sm;
+                                background: ct.has-hover ? Tokens.accent-soft : transparent;
+                                ct := TouchArea { mouse-cursor: pointer; clicked => { Phone.pick-recipient(c.name, c.number); } }
+                                HorizontalLayout {
+                                    padding-left: Tokens.space-sm;
+                                    padding-right: Tokens.space-sm;
+                                    spacing: Tokens.space-md;
+                                    VerticalLayout { alignment: center; Avatar { size: 30px; initial: c.initial; photo: c.photo; has-photo: c.has-photo; } }
+                                    Label { text: c.name; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                                    Label { text: c.number; muted: true; font-size: Tokens.font-caption; vertical-alignment: center; }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                ScrollArea {
+                    vertical-stretch: 1;
+                    stick-to-bottom: true;
+                    VerticalLayout {
+                        spacing: Tokens.space-sm;
+                        alignment: end;
+                        for m[i] in Phone.messages: VerticalLayout {
+                            spacing: Tokens.space-sm;
+                            if m.day != "": Text {
+                                text: m.day;
+                                horizontal-alignment: center;
+                                color: Tokens.text-muted;
+                                font-size: Tokens.font-caption;
+                            }
+                            Bubble { item: m; }
+                        }
+                    }
+                }
+
+                if Phone.send-hint != "" && !Phone.composing-new: HorizontalLayout {
+                    spacing: Tokens.space-sm;
+                    VerticalLayout { alignment: center; Icon { source: @image-url("../icons/info.svg"); tint: Tokens.text-muted; size: 16px; } }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: Phone.send-hint;
+                        color: Tokens.text-muted;
+                        font-size: Tokens.font-caption;
+                        wrap: word-wrap;
+                    }
+                }
+                if Phone.can-send || Phone.composing-new: HorizontalLayout {
+                    spacing: Tokens.space-sm;
+                    compose := GlassInput {
+                        horizontal-stretch: 1;
+                        placeholder: Phone.composing-new || Phone.send-channel != "RCS" ? @tr("Text message (SMS)") : @tr("Chat message (RCS)");
+                        accepted(t) => {
+                            if t != "" {
+                                Phone.send-message(Phone.composing-new ? "to:" + Phone.compose-to : Phone.current-thread, t);
+                                self.clear();
+                            }
+                        }
+                    }
+                    IconButton {
+                        icon: @image-url("../icons/send.svg");
+                        filled: true;
+                        size: 42px;
+                        tooltip: @tr("Send");
+                        clicked => {
+                            if compose.text != "" {
+                                Phone.send-message(Phone.composing-new ? "to:" + Phone.compose-to : Phone.current-thread, compose.text);
+                                compose.clear();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

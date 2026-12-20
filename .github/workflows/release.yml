@@ -1,0 +1,175 @@
+name: Publication
+
+# Une étiquette vX.Y.Z (ou vX.Y.Z-rc.N pour une préversion) construit l'APK et
+# les applications de bureau, puis crée une version GitHub EN BROUILLON, à
+# relire avant de la publier. Voir docs/publier.md.
+# Lancé à la main (workflow_dispatch), il construit tout sans rien publier.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  FLUTTER_VERSION: "3.50.3"
+
+jobs:
+  prepare:
+    name: Vérifier la version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Étiquette = version du code
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            version=$(python3 scripts/version.py --check "${GITHUB_REF_NAME}")
+          else
+            version=$(python3 scripts/version.py --check)
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$version" in *-*) echo "prerelease=true" ;; *) echo "prerelease=false" ;; esac >> "$GITHUB_OUTPUT"
+      - name: Note de version (CHANGELOG.md)
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys
+          version = os.environ["VERSION"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|^\[)", text, re.S | re.M)
+          if not m:
+              if os.environ["GITHUB_REF_TYPE"] == "tag" and "-" not in version:
+                  sys.exit(f"::error::CHANGELOG.md n'a pas de section [{version}]")
+              body = "Préversion de test."
+          else:
+              body = m.group(1).strip()
+          body += "\n\n---\nVérifier les fichiers : `sha256sum -c SHA256SUMS.txt`"
+          open("notes.md", "w", encoding="utf-8").write(body + "\n")
+          EOF
+          cat notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notes
+          path: notes.md
+
+  desktop:
+    name: Bureau (${{ matrix.name }})
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Ubuntu 22.04 : glibc plus ancienne, le binaire tourne sur plus de distributions.
+          - os: ubuntu-22.04
+            name: Linux x86_64
+            artifact: osmolink-linux-x86_64.tar.gz
+          - os: windows-latest
+            name: Windows x86_64
+            artifact: osmolink-windows-x86_64.zip
+          - os: macos-latest
+            name: macOS arm64
+            artifact: osmolink-macos-arm64.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Dépendances système (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev libdbus-1-dev
+      - run: cargo build --release --locked -p osmolink-desktop
+      - name: Archive (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          d=dist/osmolink-${{ needs.prepare.outputs.version }}
+          mkdir -p "$d"
+          cp target/release/osmolink-desktop packaging/linux/* desktop/ui/icons/app.png LICENSE "$d/"
+          tar -C dist -czf ${{ matrix.artifact }} "$(basename "$d")"
+      - name: Archive (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p dist && cp target/release/osmolink-desktop LICENSE dist/
+          tar -C dist -czf ${{ matrix.artifact }} .
+      - name: Archive (Windows)
+        if: runner.os == 'Windows'
+        run: Compress-Archive -Path target/release/osmolink-desktop.exe, LICENSE -DestinationPath ${{ matrix.artifact }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+
+  android:
+    name: APK
+    needs: prepare
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Clé de signature
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::Secret ANDROID_KEYSTORE absent : APK signé avec une clé de debug."
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/release.jks" "$KEY_PASSWORD" "${KEY_ALIAS:-osmolink}" "$KEY_PASSWORD" > android/key.properties
+      - run: flutter build apk --release
+      - run: mv build/app/outputs/flutter-apk/app-release.apk osmolink-${{ needs.prepare.outputs.version }}.apk
+      - name: Effacer la clé
+        if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: android/osmolink-${{ needs.prepare.outputs.version }}.apk
+
+  release:
+    name: Version GitHub (brouillon)
+    if: github.ref_type == 'tag'
+    needs: [prepare, desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Sommes de contrôle
+        working-directory: dist
+        run: |
+          mv notes.md ../notes.md
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: OsmoLink ${{ needs.prepare.outputs.version }}
+          body_path: notes.md
+          draft: true
+          prerelease: ${{ needs.prepare.outputs.prerelease == 'true' }}
+          files: dist/*

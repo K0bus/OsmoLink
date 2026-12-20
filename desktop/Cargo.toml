@@ -1,0 +1,40 @@
+[package]
+name = "osmolink-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+arboard = { version = "3.7.0", features = ["wayland-data-control"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+directories = "6.0.0"
+enigo = { version = "0.6.1", features = ["libei_tokio"] }
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+gethostname = "1.1.0"
+if-addrs = "0.16.0"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+notify-rust = { version = "4.19.0", features = ["images"] }
+open = "5.4.5"
+openh264 = "0.9.10"
+osmolink-core = { version = "0.1.0", path = "../core" }
+qrcode = "0.15.0"
+rfd = "0.18.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+slint = { version = "1.19.1", features = ["unstable-winit-030"] }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "net", "macros", "sync", "time", "fs", "io-util", "process"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[dev-dependencies]
+qrcode = "0.15.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+bluer = { version = "0.17.4", features = ["rfcomm", "bluetoothd"] }
+mpris-server = { version = "0.11.0", features = ["tokio"] }
+zbus = { version = "6.7.0", default-features = false, features = ["tokio"] }
+libc = "0.2"

@@ -1,0 +1,284 @@
+import { Tokens } from "../tokens.slint";
+import { Phone } from "../state.slint";
+import { GlassCard, Icon, Label, IconButton, ActionTile, Pill, BatteryBar, Page, Button, Avatar, FirewallNotice } from "../components.slint";
+
+export component HomePage inherits Page {
+    callback go(int);
+
+    VerticalLayout {
+        spacing: Tokens.space-lg;
+
+        HorizontalLayout {
+            padding-top: Tokens.space-sm;
+            padding-left: Tokens.space-xs;
+            VerticalLayout {
+                spacing: 2px;
+                Label { text: @tr("Welcome back"); muted: true; }
+                Label { text: Phone.name; font-size: Tokens.font-headline; font-weight: 700; }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            HorizontalLayout {
+                spacing: Tokens.space-sm;
+                if Phone.network != "": VerticalLayout {
+                    alignment: center;
+                    Pill { text: Phone.network; icon: @image-url("../icons/smartphone.svg"); tint: Tokens.text-muted; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Pill {
+                        text: Phone.transport;
+                        icon: Phone.transport == "Bluetooth" ? @image-url("../icons/bluetooth.svg") : @image-url("../icons/wifi.svg");
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Pill { text: @tr("Connected"); icon: @image-url("../icons/link.svg"); tint: Tokens.success; }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: Tokens.space-lg;
+            height: 188px;
+
+            GlassCard {
+                horizontal-stretch: 1;
+                VerticalLayout {
+                    padding: Tokens.space-xl;
+                    spacing: Tokens.space-md;
+                    HorizontalLayout {
+                        spacing: Tokens.space-sm;
+                        VerticalLayout { alignment: center; Icon { source: @image-url("../icons/battery.svg"); tint: Tokens.text-muted; size: 18px; } }
+                        Label { text: @tr("Battery"); muted: true; }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                    Label { text: Phone.battery-level + " %"; font-size: Tokens.font-display; font-weight: 700; }
+                    BatteryBar { level: Phone.battery-level; charging: Phone.charging; }
+                    Label {
+                        text: Phone.charging ? @tr("Charging") : @tr("On battery");
+                        muted: true;
+                        font-size: Tokens.font-caption;
+                    }
+                }
+            }
+
+            GlassCard {
+                horizontal-stretch: 2;
+                HorizontalLayout {
+                    padding: Tokens.space-xl;
+                    spacing: Tokens.space-xl;
+                    Rectangle {
+                        width: self.height;
+                        border-radius: Tokens.radius-md;
+                        clip: true;
+                        background: @linear-gradient(140deg, Tokens.aurora-1 0%, Tokens.aurora-2 55%, Tokens.aurora-3 100%);
+                        if !Phone.now-playing.has-art: Icon { source: @image-url("../icons/music.svg"); tint: white.with-alpha(0.9); size: 36px; }
+                        if Phone.now-playing.has-art: Image { width: 100%; height: 100%; source: Phone.now-playing.art; image-fit: cover; }
+                    }
+                    VerticalLayout {
+                        spacing: Tokens.space-xs;
+                        Label { text: Phone.now-playing.app; muted: true; font-size: Tokens.font-caption; }
+                        Label {
+                            text: Phone.now-playing.available ? Phone.now-playing.title : @tr("Nothing playing");
+                            font-size: Tokens.font-title;
+                            font-weight: 650;
+                            overflow: elide;
+                        }
+                        Label { text: Phone.now-playing.artist; muted: true; overflow: elide; }
+                        Rectangle { vertical-stretch: 1; }
+                        Rectangle {
+                            height: 4px;
+                            border-radius: 2px;
+                            background: Tokens.text.with-alpha(0.08);
+                            Rectangle {
+                                x: 0;
+                                width: parent.width * Phone.now-playing.progress;
+                                border-radius: 2px;
+                                background: Tokens.text.with-alpha(0.55);
+                            }
+                        }
+                        HorizontalLayout {
+                            alignment: center;
+                            spacing: Tokens.space-md;
+                            padding-top: Tokens.space-sm;
+                            IconButton { icon: @image-url("../icons/prev.svg"); tooltip: @tr("Previous"); clicked => { Phone.media("previous"); } }
+                            IconButton {
+                                icon: Phone.now-playing.playing ? @image-url("../icons/pause.svg") : @image-url("../icons/play.svg");
+                                filled: true;
+                                size: 44px;
+                                tooltip: @tr("Play or pause");
+                                clicked => { Phone.media("play_pause"); }
+                            }
+                            IconButton { icon: @image-url("../icons/next.svg"); tooltip: @tr("Next"); clicked => { Phone.media("next"); } }
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: Tokens.space-lg;
+            vertical-stretch: 1;
+
+            GlassCard {
+                horizontal-stretch: 3;
+                VerticalLayout {
+                    padding: Tokens.space-xl;
+                    spacing: Tokens.space-sm;
+                    HorizontalLayout {
+                        spacing: Tokens.space-sm;
+                        VerticalLayout { alignment: center; Icon { source: @image-url("../icons/bell.svg"); tint: Tokens.text-muted; size: 18px; } }
+                        Label { text: @tr("Recent notifications"); muted: true; horizontal-stretch: 1; }
+                        if Phone.notifications.length > 3: Label {
+                            text: @tr("See all");
+                            color: Tokens.accent;
+                            font-weight: 600;
+                            TouchArea { mouse-cursor: pointer; clicked => { root.go(3); } }
+                        }
+                    }
+                    if Phone.notifications.length == 0: Label {
+                        text: @tr("You're all caught up.");
+                        muted: true;
+                        vertical-stretch: 1;
+                        horizontal-alignment: center;
+                    }
+                    for item[index] in Phone.notifications: Rectangle {
+                        visible: index < 4;
+                        height: index < 4 ? 56px : 0;
+                        border-radius: Tokens.radius-md;
+                        background: row-touch.has-hover ? Tokens.glass : transparent;
+                        animate background { duration: Tokens.motion-fast; }
+                        row-touch := TouchArea { clicked => { root.go(3); } }
+                        HorizontalLayout {
+                            padding-left: Tokens.space-sm;
+                            padding-right: Tokens.space-sm;
+                            spacing: Tokens.space-md;
+                            VerticalLayout {
+                                alignment: center;
+                                Avatar { size: 34px; initial: item.initial; photo: item.icon; has-photo: item.has-icon; }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                Label { text: item.title; font-weight: 600; overflow: elide; }
+                                Label { text: item.text; muted: true; font-size: Tokens.font-caption; overflow: elide; }
+                            }
+                            Label { text: item.time; muted: true; font-size: Tokens.font-caption; }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
+                                    icon: @image-url("../icons/close.svg");
+                                    size: 28px;
+                                    tooltip: @tr("Dismiss");
+                                    opacity: row-touch.has-hover && item.dismissable ? 1 : 0;
+                                    animate opacity { duration: Tokens.motion-fast; }
+                                    clicked => { Phone.dismiss-notification(item.key); }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                }
+            }
+
+            GlassCard {
+                horizontal-stretch: 2;
+                VerticalLayout {
+                    padding: Tokens.space-xl;
+                    spacing: Tokens.space-md;
+                    Label { text: @tr("Quick actions"); muted: true; }
+                    GridLayout {
+                        spacing: Tokens.space-md;
+                        vertical-stretch: 1;
+                        Row {
+                            ActionTile { icon: @image-url("../icons/send.svg"); label: @tr("Send a file"); clicked => { Phone.send-file(); } }
+                            ActionTile { icon: @image-url("../icons/clipboard.svg"); label: @tr("Send clipboard"); clicked => { Phone.send-clipboard(); } }
+                        }
+                        Row {
+                            ActionTile { icon: @image-url("../icons/ring.svg"); label: @tr("Ring phone"); clicked => { Phone.ring-phone(); } }
+                            ActionTile {
+                                icon: @image-url("../icons/folder.svg");
+                                label: @tr("Browse files");
+                                clicked => { if Phone.fs-mounted { Phone.open-files(); } else { root.go(5); Phone.mount-files(); } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component PairingPage inherits Page {
+    VerticalLayout {
+        alignment: center;
+        spacing: Tokens.space-lg;
+        HorizontalLayout {
+            alignment: center;
+            FirewallNotice { width: 720px; state: Phone.firewall; allow => { Phone.open-firewall(); } }
+        }
+        HorizontalLayout {
+            alignment: center;
+            GlassCard {
+                strong: true;
+                width: 720px;
+                HorizontalLayout {
+                    padding: 40px;
+                    spacing: 40px;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 248px;
+                            height: 248px;
+                            border-radius: Tokens.radius-lg;
+                            background: white;
+                            Image {
+                                source: Phone.qr-code;
+                                width: 216px;
+                                height: 216px;
+                                image-rendering: pixelated;
+                            }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: Tokens.space-md;
+                        Label { text: @tr("Pair your phone"); font-size: Tokens.font-headline; font-weight: 700; }
+                        Label {
+                            text: @tr("Your data stays between your devices: no account, no cloud.");
+                            muted: true;
+                            wrap: word-wrap;
+                        }
+                        Rectangle { height: Tokens.space-sm; }
+                        for step[i] in [
+                            @tr("Install OsmoLink on your Android phone"),
+                            @tr("Connect both devices to the same Wi-Fi"),
+                            @tr("Open the app, tap “Pair” and scan this code"),
+                        ]: HorizontalLayout {
+                            spacing: Tokens.space-md;
+                            Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                border-radius: 12px;
+                                background: Tokens.accent-soft;
+                                Text { text: i + 1; color: Tokens.accent; font-weight: 700; font-size: Tokens.font-caption; }
+                            }
+                            Label { text: step; wrap: word-wrap; horizontal-stretch: 1; }
+                        }
+                        Rectangle { height: Tokens.space-sm; }
+                        HorizontalLayout {
+                            spacing: Tokens.space-sm;
+                            Pill { text: @tr("Waiting for a phone…"); icon: @image-url("../icons/wifi.svg"); }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                        Label {
+                            text: @tr("{} · key {}", Phone.pc-name, Phone.fingerprint);
+                            muted: true;
+                            font-size: Tokens.font-caption;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

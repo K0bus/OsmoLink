@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Faille de sécurité / Security issue
+    url: https://github.com/K0bus/OsmoLink/security/advisories/new
+    about: Signalement privé, jamais en issue publique.

@@ -1,0 +1,22 @@
+name: 💡 Idée
+description: Proposer une fonction / Suggest a feature
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Le besoin / The need
+      description: Quel problème veux-tu résoudre ? Dans quelle situation ?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Ce que tu proposes / Your idea
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Principes du projet
+      options:
+        - label: L'idée fonctionne sans compte, sans serveur et sans cloud.
+          required: true

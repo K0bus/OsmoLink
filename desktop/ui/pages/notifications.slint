@@ -1,0 +1,106 @@
+import { Tokens } from "../tokens.slint";
+import { Phone, NotificationItem } from "../state.slint";
+import { GlassCard, Icon, Label, IconButton, Page, GlassInput, Avatar, ScrollArea, EmptyState, PageHeader, Button } from "../components.slint";
+
+component NotificationCard inherits GlassCard {
+    in property <NotificationItem> item;
+    property <bool> replying;
+    radius: Tokens.radius-md;
+
+    VerticalLayout {
+        padding: Tokens.space-lg;
+        spacing: Tokens.space-sm;
+        HorizontalLayout {
+            spacing: Tokens.space-md;
+            VerticalLayout { alignment: start; Avatar { size: 38px; initial: root.item.initial; photo: root.item.icon; has-photo: root.item.has-icon; } }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 2px;
+                HorizontalLayout {
+                    spacing: Tokens.space-sm;
+                    Label { text: root.item.app; muted: true; font-size: Tokens.font-caption; }
+                    Label { text: "· " + root.item.time; muted: true; font-size: Tokens.font-caption; horizontal-stretch: 1; }
+                }
+                Label { text: root.item.title; font-weight: 650; overflow: elide; }
+                Label { text: root.item.text; muted: true; wrap: word-wrap; }
+            }
+            VerticalLayout {
+                alignment: start;
+                spacing: Tokens.space-xs;
+                if root.item.can-reply: IconButton {
+                    icon: @image-url("../icons/reply.svg");
+                    size: 32px;
+                    tooltip: @tr("Reply");
+                    clicked => { root.replying = !root.replying; }
+                }
+                if root.item.dismissable: IconButton {
+                    icon: @image-url("../icons/close.svg");
+                    size: 32px;
+                    tooltip: @tr("Dismiss");
+                    clicked => { Phone.dismiss-notification(root.item.key); }
+                }
+            }
+        }
+        if root.replying: HorizontalLayout {
+            spacing: Tokens.space-sm;
+            padding-left: 50px;
+            reply := GlassInput {
+                horizontal-stretch: 1;
+                placeholder: @tr("Quick reply");
+                accepted(t) => {
+                    if t != "" {
+                        Phone.reply-notification(root.item.key, root.item.reply-action, t);
+                        root.replying = false;
+                    }
+                }
+            }
+            IconButton {
+                icon: @image-url("../icons/send.svg");
+                filled: true;
+                size: 42px;
+                tooltip: @tr("Send");
+                clicked => {
+                    if reply.text != "" {
+                        Phone.reply-notification(root.item.key, root.item.reply-action, reply.text);
+                        root.replying = false;
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component NotificationsPage inherits Page {
+    VerticalLayout {
+        spacing: Tokens.space-lg;
+        PageHeader {
+            title: @tr("Notifications");
+            subtitle: Phone.notifications.length == 0 ? "" : @tr("{} on your phone", Phone.notifications.length);
+            if Phone.notifications.length > 0: VerticalLayout {
+                alignment: center;
+                Button {
+                    text: @tr("Clear all");
+                    clicked => { Phone.clear-notifications(); }
+                }
+            }
+        }
+        if Phone.notifications.length == 0: GlassCard {
+            vertical-stretch: 1;
+            EmptyState {
+                icon: @image-url("../icons/bell.svg");
+                title: @tr("You're all caught up.");
+                text: @tr("Notifications from your phone will appear here.");
+            }
+        }
+        if Phone.notifications.length > 0: ScrollArea {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                spacing: Tokens.space-md;
+                padding-right: Tokens.space-md;
+                padding-bottom: Tokens.space-lg;
+                for n in Phone.notifications: NotificationCard { item: n; }
+            }
+        }
+    }
+}

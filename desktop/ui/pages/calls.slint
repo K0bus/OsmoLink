@@ -1,0 +1,251 @@
+import { Tokens } from "../tokens.slint";
+import { Phone } from "../state.slint";
+import { GlassCard, Icon, Label, IconButton, Page, GlassInput, Avatar, ScrollArea, EmptyState, Button, Tabs } from "../components.slint";
+
+component Key inherits Rectangle {
+    in property <string> digit;
+    in property <string> letters;
+    callback pressed(string);
+    height: 58px;
+    border-radius: 29px;
+    background: t.pressed ? Tokens.glass-strong : t.has-hover ? Tokens.glass : transparent;
+    animate background { duration: Tokens.motion-fast; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.pressed(root.digit); } }
+    VerticalLayout {
+        alignment: center;
+        Text { text: root.digit; color: Tokens.text; font-size: 24px; font-weight: 500; horizontal-alignment: center; }
+        Text { text: root.letters; color: Tokens.text-muted; font-size: 10px; letter-spacing: 1.5px; horizontal-alignment: center; }
+    }
+}
+
+export component CallsPage inherits Page {
+    property <string> number;
+    property <int> tab;
+
+    HorizontalLayout {
+        spacing: Tokens.space-lg;
+
+        GlassCard {
+            width: 320px;
+            VerticalLayout {
+                padding: Tokens.space-xl;
+                spacing: Tokens.space-md;
+                Label { text: @tr("Keypad"); font-size: Tokens.font-title; font-weight: 700; }
+                Rectangle { height: Tokens.space-sm; }
+                Rectangle {
+                    height: 52px;
+                    Text {
+                        text: root.number == "" ? @tr("Enter a number") : root.number;
+                        color: root.number == "" ? Tokens.text-muted : Tokens.text;
+                        font-size: root.number == "" ? Tokens.font-body : 28px;
+                        font-weight: 500;
+                        horizontal-alignment: center;
+                        overflow: elide;
+                        width: parent.width;
+                    }
+                }
+                GridLayout {
+                    spacing: Tokens.space-sm;
+                    Row {
+                        Key { digit: "1"; pressed(d) => { root.number += d; } }
+                        Key { digit: "2"; letters: "ABC"; pressed(d) => { root.number += d; } }
+                        Key { digit: "3"; letters: "DEF"; pressed(d) => { root.number += d; } }
+                    }
+                    Row {
+                        Key { digit: "4"; letters: "GHI"; pressed(d) => { root.number += d; } }
+                        Key { digit: "5"; letters: "JKL"; pressed(d) => { root.number += d; } }
+                        Key { digit: "6"; letters: "MNO"; pressed(d) => { root.number += d; } }
+                    }
+                    Row {
+                        Key { digit: "7"; letters: "PQRS"; pressed(d) => { root.number += d; } }
+                        Key { digit: "8"; letters: "TUV"; pressed(d) => { root.number += d; } }
+                        Key { digit: "9"; letters: "WXYZ"; pressed(d) => { root.number += d; } }
+                    }
+                    Row {
+                        Key { digit: "*"; pressed(d) => { root.number += d; } }
+                        Key { digit: "0"; letters: "+"; pressed(d) => { root.number += d; } }
+                        Key { digit: "#"; pressed(d) => { root.number += d; } }
+                    }
+                }
+                Rectangle { vertical-stretch: 1; }
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: Tokens.space-xl;
+                    Rectangle { width: 44px; }
+                    Rectangle {
+                        width: 64px;
+                        height: 64px;
+                        border-radius: 32px;
+                        background: call-touch.pressed ? Tokens.success.darker(0.15) : Tokens.success;
+                        opacity: root.number == "" ? 0.5 : 1;
+                        Icon { source: @image-url("../icons/phone-fill.svg"); tint: white; size: 26px; }
+                        call-touch := TouchArea {
+                            enabled: root.number != "";
+                            mouse-cursor: pointer;
+                            clicked => { Phone.dial(root.number); }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        IconButton {
+                            icon: @image-url("../icons/nav-back.svg");
+                            tooltip: @tr("Delete");
+                            opacity: root.number == "" ? 0 : 1;
+                            clicked => {
+                                root.number = Phone.drop-last(root.number);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        GlassCard {
+            horizontal-stretch: 1;
+            VerticalLayout {
+                padding: Tokens.space-xl;
+                spacing: Tokens.space-md;
+                HorizontalLayout {
+                    spacing: Tokens.space-md;
+                    Tabs { width: 260px; labels: [@tr("Recent calls"), @tr("Contacts")]; current <=> root.tab; }
+                    Rectangle { horizontal-stretch: 1; }
+                    IconButton {
+                        icon: @image-url("../icons/refresh.svg");
+                        size: 34px;
+                        tooltip: @tr("Refresh");
+                        clicked => { if root.tab == 0 { Phone.refresh-calls(); } else { Phone.refresh-contacts(); } }
+                    }
+                }
+                if root.tab == 1: GlassInput {
+                    placeholder: @tr("Search a contact");
+                    has-icon: true;
+                    icon: @image-url("../icons/search.svg");
+                    edited(t) => { Phone.filter-directory(t); }
+                }
+                if root.tab == 1 && Phone.directory.length == 0: EmptyState {
+                    vertical-stretch: 1;
+                    icon: @image-url("../icons/phone.svg");
+                    title: Phone.contacts-loading ? @tr("Loading contacts…") : @tr("No contacts");
+                    text: @tr("Allow OsmoLink to read contacts on your phone to see them here.");
+                }
+                if root.tab == 1 && Phone.directory.length > 0: ScrollArea {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        alignment: start;
+                        spacing: 2px;
+                        for c in Phone.directory: Rectangle {
+                            height: 54px;
+                            border-radius: Tokens.radius-md;
+                            background: crow.has-hover ? Tokens.glass : transparent;
+                            crow := TouchArea { }
+                            HorizontalLayout {
+                                padding-left: Tokens.space-sm;
+                                padding-right: Tokens.space-sm;
+                                spacing: Tokens.space-md;
+                                VerticalLayout { alignment: center; Avatar { size: 36px; initial: c.initial; photo: c.photo; has-photo: c.has-photo; } }
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    Label { text: c.name; font-weight: 600; overflow: elide; }
+                                    Label { text: c.number; muted: true; font-size: Tokens.font-caption; }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    IconButton {
+                                        icon: @image-url("../icons/phone.svg");
+                                        size: 32px;
+                                        tooltip: @tr("Call");
+                                        clicked => { Phone.dial(c.number); }
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    IconButton {
+                                        icon: @image-url("../icons/messages.svg");
+                                        size: 32px;
+                                        tooltip: @tr("Send a message");
+                                        clicked => { Phone.composing-new = true; Phone.open-thread("to:" + c.number); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if root.tab == 0 && Phone.call-log.length == 0: EmptyState {
+                    vertical-stretch: 1;
+                    icon: @image-url("../icons/phone.svg");
+                    title: @tr("No recent calls");
+                    text: @tr("Your call history will appear here.");
+                }
+                if root.tab == 0 && Phone.call-log.length > 0: ScrollArea {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        alignment: start;
+                        spacing: 2px;
+                        for c in Phone.call-log: Rectangle {
+                            height: 58px;
+                            border-radius: Tokens.radius-md;
+                            background: row.has-hover ? Tokens.glass : transparent;
+                            row := TouchArea { }
+                            HorizontalLayout {
+                                padding-left: Tokens.space-sm;
+                                padding-right: Tokens.space-sm;
+                                spacing: Tokens.space-md;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 36px;
+                                        height: 36px;
+                                        border-radius: 18px;
+                                        background: (c.kind >= 2 ? Tokens.danger : Tokens.accent).with-alpha(0.14);
+                                        Icon {
+                                            size: 16px;
+                                            tint: c.kind >= 2 ? Tokens.danger : Tokens.accent;
+                                            source: c.kind == 0 ? @image-url("../icons/call-in.svg") : c.kind == 1 ? @image-url("../icons/call-out.svg") : @image-url("../icons/call-missed.svg");
+                                        }
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    Label {
+                                        text: c.name != "" ? c.name : c.number;
+                                        font-weight: 600;
+                                        color: c.kind == 2 ? Tokens.danger : Tokens.text;
+                                        overflow: elide;
+                                    }
+                                    Label {
+                                        text: c.name != "" ? c.number : (c.duration != "" ? c.duration : " ");
+                                        muted: true;
+                                        font-size: Tokens.font-caption;
+                                    }
+                                }
+                                Label { text: c.time; muted: true; font-size: Tokens.font-caption; }
+                                VerticalLayout {
+                                    alignment: center;
+                                    IconButton {
+                                        icon: @image-url("../icons/phone.svg");
+                                        size: 32px;
+                                        tooltip: @tr("Call back");
+                                        opacity: row.has-hover ? 1 : 0;
+                                        clicked => { Phone.dial(c.number); }
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    IconButton {
+                                        icon: @image-url("../icons/messages.svg");
+                                        size: 32px;
+                                        tooltip: @tr("Send a message");
+                                        opacity: row.has-hover ? 1 : 0;
+                                        clicked => { Phone.composing-new = true; Phone.open-thread("to:" + c.number); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

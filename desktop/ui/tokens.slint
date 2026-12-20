@@ -1,0 +1,49 @@
+// Généré par design/generate.py depuis design/tokens.json — ne pas modifier.
+
+import { Palette } from "std-widgets.slint";
+
+export global Tokens {
+    // 0 = suit le système, 1 = clair, 2 = sombre
+    in-out property <int> mode: 0;
+    out property <bool> dark: mode == 0 ? Palette.color-scheme == ColorScheme.dark : mode == 2;
+    in-out property <bool> reduce-motion: false;
+    out property <color> background: dark ? #0A0E1C : #EEF1FB;
+    out property <color> aurora-1: dark ? #4338CA : #A5B4FC;
+    out property <color> aurora-2: dark ? #9D174D : #F5B4D8;
+    out property <color> aurora-3: dark ? #0F766E : #99E6DA;
+    out property <color> glass: dark ? #FFFFFF0F : #FFFFFF8C;
+    out property <color> glass-strong: dark ? #FFFFFF1C : #FFFFFFCC;
+    out property <color> glass-border: dark ? #FFFFFF1F : #FFFFFFB3;
+    out property <color> glass-highlight: dark ? #FFFFFF33 : #FFFFFFE6;
+    out property <color> shadow: dark ? #00000059 : #0F172A14;
+    out property <color> text: dark ? #E6EAF5 : #0F172A;
+    out property <color> text-muted: dark ? #98A2B8 : #55627A;
+    out property <color> accent: dark ? #8B8CFB : #5B5BF0;
+    out property <color> accent-soft: dark ? #8B8CFB26 : #5B5BF01F;
+    out property <color> on-accent: dark ? #0A0E1C : #FFFFFF;
+    out property <color> success: dark ? #34D399 : #10B981;
+    out property <color> warning: dark ? #FBBF24 : #F59E0B;
+    out property <color> danger: dark ? #F87171 : #EF4444;
+    out property <length> radius-sm: 10px;
+    out property <length> radius-md: 16px;
+    out property <length> radius-lg: 24px;
+    out property <length> radius-xl: 32px;
+    out property <length> radius-pill: 999px;
+    out property <length> space-xs: 4px;
+    out property <length> space-sm: 8px;
+    out property <length> space-md: 12px;
+    out property <length> space-lg: 16px;
+    out property <length> space-xl: 24px;
+    out property <length> space-xxl: 32px;
+    out property <length> blur-glass: 24px;
+    out property <length> blur-aurora: 120px;
+    out property <length> font-caption: 12px;
+    out property <length> font-body: 14px;
+    out property <length> font-body-large: 16px;
+    out property <length> font-title: 20px;
+    out property <length> font-headline: 28px;
+    out property <length> font-display: 40px;
+    out property <duration> motion-fast: reduce-motion ? 0ms : 140ms;
+    out property <duration> motion-normal: reduce-motion ? 0ms : 220ms;
+    out property <duration> motion-slow: reduce-motion ? 0ms : 320ms;
+}

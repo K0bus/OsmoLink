@@ -1,0 +1,1 @@
+First release: texts, calls, notifications, music, clipboard, files, network drive, remote control, screen mirroring, Bluetooth.

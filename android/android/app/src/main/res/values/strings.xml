@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_service">Connection</string>
+    <string name="channel_events">Events from the PC</string>
+    <string name="connected_to">Connected to %1$s</string>
+    <string name="searching_pc">Looking for your PC…</string>
+    <string name="file_received">File received</string>
+    <string name="link_from_pc">Link from your PC</string>
+    <string name="ringing_title">Your PC is looking for this phone</string>
+    <string name="ringing_text">Tap to stop the ringing.</string>
+    <string name="stop">Stop</string>
+    <string name="camera_request_title">Use the camera as a webcam?</string>
+    <string name="camera_request_text">Your PC wants to use this phone\'s camera. Tap to start.</string>
+    <string name="screen_request_title">Share your screen?</string>
+    <string name="screen_request_text">Your PC wants to display this phone\'s screen. Tap to choose.</string>
+    <string name="share_to_pc">Send to PC</string>
+    <string name="accessibility_label">OsmoLink – remote control</string>
+    <string name="accessibility_description">Lets your PC tap and swipe on this phone during screen mirroring. OsmoLink does not read the content of your screen through this service.</string>
+</resources>

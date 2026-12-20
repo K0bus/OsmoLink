@@ -1,0 +1,148 @@
+import { Tokens } from "../tokens.slint";
+import { Phone } from "../state.slint";
+import { GlassCard, Icon, Label, IconButton, Page, PageHeader, Button, Toggle, ScrollArea, Avatar, SectionTitle, FirewallNotice } from "../components.slint";
+
+component SettingRow inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> description;
+    spacing: Tokens.space-lg;
+    padding-top: Tokens.space-sm;
+    padding-bottom: Tokens.space-sm;
+    VerticalLayout {
+        horizontal-stretch: 1;
+        alignment: center;
+        spacing: 2px;
+        Label { text: root.title; font-weight: 600; }
+        if root.description != "": Label { text: root.description; muted: true; font-size: Tokens.font-caption; wrap: word-wrap; }
+    }
+    VerticalLayout { alignment: center; @children }
+}
+
+export component SettingsPage inherits Page {
+    VerticalLayout {
+        spacing: Tokens.space-lg;
+        PageHeader { title: @tr("Settings"); }
+        ScrollArea {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                spacing: Tokens.space-lg;
+                padding-right: Tokens.space-md;
+                padding-bottom: Tokens.space-lg;
+
+                FirewallNotice { state: Phone.firewall; allow => { Phone.open-firewall(); } }
+
+                GlassCard {
+                    VerticalLayout {
+                        padding: Tokens.space-xl;
+                        spacing: Tokens.space-sm;
+                        SectionTitle { text: @tr("PAIRED DEVICES"); }
+                        if Phone.paired.length == 0: Label { text: @tr("No paired device yet."); muted: true; }
+                        for d in Phone.paired: HorizontalLayout {
+                            spacing: Tokens.space-md;
+                            padding-top: Tokens.space-sm;
+                            padding-bottom: Tokens.space-sm;
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 40px;
+                                    height: 40px;
+                                    border-radius: 13px;
+                                    background: Tokens.accent-soft;
+                                    Icon { source: @image-url("../icons/smartphone.svg"); tint: Tokens.accent; }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                Label { text: d.name; font-weight: 600; }
+                                Label {
+                                    text: (d.connected ? @tr("Connected") : @tr("Not connected")) + " · " + @tr("key {}", d.short);
+                                    muted: true;
+                                    font-size: Tokens.font-caption;
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Button { text: @tr("Forget"); danger: true; clicked => { Phone.unpair(d.fingerprint); } }
+                            }
+                        }
+                    }
+                }
+
+                GlassCard {
+                    VerticalLayout {
+                        padding: Tokens.space-xl;
+                        spacing: Tokens.space-xs;
+                        SectionTitle { text: @tr("SHARING"); }
+                        SettingRow {
+                            title: @tr("Share clipboard automatically");
+                            description: @tr("Text copied on one device can be pasted on the other.");
+                            Toggle { checked <=> Phone.clipboard-auto; toggled => { Phone.settings-changed(); } }
+                        }
+                        SettingRow {
+                            title: @tr("Show phone notifications on this PC");
+                            description: @tr("They always remain visible in OsmoLink.");
+                            Toggle { checked <=> Phone.show-notifications; toggled => { Phone.settings-changed(); } }
+                        }
+                        SettingRow {
+                            title: @tr("Filter messages from unknown numbers");
+                            description: @tr("Unknown numbers you never answered go to the Filtered tab.");
+                            Toggle { checked <=> Phone.filter-unknown; toggled => { Phone.settings-changed(); Phone.set-threads-tab(Phone.threads-tab); } }
+                        }
+                        SettingRow {
+                            title: @tr("Received files folder");
+                            description: Phone.downloads-dir;
+                            Button { text: @tr("Change"); clicked => { Phone.choose-downloads(); } }
+                        }
+                    }
+                }
+
+                GlassCard {
+                    VerticalLayout {
+                        padding: Tokens.space-xl;
+                        spacing: Tokens.space-xs;
+                        SectionTitle { text: @tr("APPEARANCE AND STARTUP"); }
+                        SettingRow {
+                            title: @tr("Theme");
+                            HorizontalLayout {
+                                spacing: Tokens.space-xs;
+                                Button { text: @tr("System"); primary: Tokens.mode == 0; clicked => { Tokens.mode = 0; Phone.theme-changed(0); } }
+                                Button { text: @tr("Light"); primary: Tokens.mode == 1; clicked => { Tokens.mode = 1; Phone.theme-changed(1); } }
+                                Button { text: @tr("Dark"); primary: Tokens.mode == 2; clicked => { Tokens.mode = 2; Phone.theme-changed(2); } }
+                            }
+                        }
+                        SettingRow {
+                            title: @tr("Reduce motion");
+                            Toggle { checked <=> Tokens.reduce-motion; toggled => { Phone.settings-changed(); } }
+                        }
+                        SettingRow {
+                            title: @tr("Launch when I log in");
+                            Toggle { checked <=> Phone.autostart; toggled(on) => { Phone.set-autostart(on); } }
+                        }
+                        SettingRow {
+                            title: @tr("Start minimized in the tray");
+                            Toggle { checked <=> Phone.start-hidden; toggled => { Phone.settings-changed(); } }
+                        }
+                    }
+                }
+
+                GlassCard {
+                    VerticalLayout {
+                        padding: Tokens.space-xl;
+                        spacing: Tokens.space-sm;
+                        SectionTitle { text: @tr("ABOUT"); }
+                        Label { text: @tr("OsmoLink {} · free software (GPL-3.0)", Phone.app-version); font-weight: 600; }
+                        Label { text: @tr("No account, no cloud, no ads, no tracking. Everything stays between your devices."); muted: true; wrap: word-wrap; }
+                        Label { text: @tr("This PC's key: {}", Phone.fingerprint); muted: true; font-size: Tokens.font-caption; }
+                        HorizontalLayout {
+                            padding-top: Tokens.space-sm;
+                            Button { text: @tr("Quit OsmoLink"); clicked => { Phone.quit(); } }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

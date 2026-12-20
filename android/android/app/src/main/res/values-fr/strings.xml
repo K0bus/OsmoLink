@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_service">Connexion</string>
+    <string name="channel_events">Événements du PC</string>
+    <string name="connected_to">Connecté à %1$s</string>
+    <string name="searching_pc">Recherche de ton PC…</string>
+    <string name="file_received">Fichier reçu</string>
+    <string name="link_from_pc">Lien envoyé par ton PC</string>
+    <string name="ringing_title">Ton PC cherche ce téléphone</string>
+    <string name="ringing_text">Touche pour arrêter la sonnerie.</string>
+    <string name="stop">Arrêter</string>
+    <string name="camera_request_title">Utiliser la caméra comme webcam ?</string>
+    <string name="camera_request_text">Ton PC veut utiliser la caméra de ce téléphone. Touche pour démarrer.</string>
+    <string name="screen_request_title">Partager ton écran ?</string>
+    <string name="screen_request_text">Ton PC veut afficher l\'écran de ce téléphone. Touche pour choisir.</string>
+    <string name="share_to_pc">Envoyer au PC</string>
+    <string name="accessibility_label">OsmoLink – contrôle à distance</string>
+    <string name="accessibility_description">Permet à ton PC de toucher et faire glisser sur ce téléphone pendant le miroir d\'écran. OsmoLink ne lit pas le contenu de ton écran avec ce service.</string>
+</resources>

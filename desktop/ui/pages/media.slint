@@ -1,0 +1,81 @@
+import { Tokens } from "../tokens.slint";
+import { Phone } from "../state.slint";
+import { GlassCard, Icon, Label, IconButton, Page, Slider, EmptyState, PageHeader } from "../components.slint";
+
+export component MediaPage inherits Page {
+    VerticalLayout {
+        spacing: Tokens.space-lg;
+        PageHeader { title: @tr("Media"); subtitle: @tr("What's playing on your phone"); }
+
+        GlassCard {
+            vertical-stretch: 1;
+            strong: true;
+            if !Phone.now-playing.available: EmptyState {
+                icon: @image-url("../icons/music.svg");
+                title: @tr("Nothing playing");
+                text: @tr("Start music or a podcast on your phone to control it from here.");
+            }
+            if Phone.now-playing.available: HorizontalLayout {
+                padding: 40px;
+                spacing: 40px;
+                alignment: center;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: min(320px, root.height - 120px);
+                        height: self.width;
+                        border-radius: Tokens.radius-xl;
+                        clip: true;
+                        drop-shadow-blur: 40px;
+                        drop-shadow-offset-y: 16px;
+                        drop-shadow-color: Tokens.shadow;
+                        background: @linear-gradient(140deg, Tokens.aurora-1 0%, Tokens.aurora-2 55%, Tokens.aurora-3 100%);
+                        if !Phone.now-playing.has-art: Icon { source: @image-url("../icons/music.svg"); tint: white.with-alpha(0.9); size: 72px; }
+                        if Phone.now-playing.has-art: Image { width: 100%; height: 100%; source: Phone.now-playing.art; image-fit: cover; }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: Tokens.space-sm;
+                    width: 380px;
+                    Label { text: Phone.now-playing.app; muted: true; }
+                    Label { text: Phone.now-playing.title; font-size: Tokens.font-headline; font-weight: 700; wrap: word-wrap; }
+                    Label { text: Phone.now-playing.artist; muted: true; font-size: Tokens.font-body-large; }
+                    Rectangle { height: Tokens.space-lg; }
+                    Slider {
+                        value: Phone.now-playing.progress;
+                        released(v) => { Phone.media-seek(v); }
+                    }
+                    HorizontalLayout {
+                        Label { text: Phone.now-playing.position; muted: true; font-size: Tokens.font-caption; horizontal-stretch: 1; }
+                        Label { text: Phone.now-playing.duration; muted: true; font-size: Tokens.font-caption; }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: Tokens.space-lg;
+                        padding-top: Tokens.space-md;
+                        IconButton { icon: @image-url("../icons/prev.svg"); size: 48px; tooltip: @tr("Previous"); clicked => { Phone.media("previous"); } }
+                        IconButton {
+                            icon: Phone.now-playing.playing ? @image-url("../icons/pause.svg") : @image-url("../icons/play.svg");
+                            filled: true;
+                            size: 64px;
+                            tooltip: @tr("Play or pause");
+                            clicked => { Phone.media("play_pause"); }
+                        }
+                        IconButton { icon: @image-url("../icons/next.svg"); size: 48px; tooltip: @tr("Next"); clicked => { Phone.media("next"); } }
+                    }
+                    if Phone.now-playing.has-volume: HorizontalLayout {
+                        spacing: Tokens.space-md;
+                        padding-top: Tokens.space-lg;
+                        VerticalLayout { alignment: center; Icon { source: @image-url("../icons/volume.svg"); tint: Tokens.text-muted; size: 18px; } }
+                        Slider {
+                            horizontal-stretch: 1;
+                            value: Phone.now-playing.volume / 100;
+                            released(v) => { Phone.media-volume(round(v * 100)); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

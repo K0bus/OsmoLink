@@ -1,0 +1,512 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Minimize"
+msgstr "Réduire"
+
+msgid "Restore"
+msgstr "Restaurer"
+
+msgid "Maximize"
+msgstr "Agrandir"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "No phone"
+msgstr "Aucun téléphone"
+
+msgid "Connected · {}%"
+msgstr "Connecté · {} %"
+
+msgid "Not connected"
+msgstr "Non connecté"
+
+msgid "PHONE"
+msgstr "TÉLÉPHONE"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Messages"
+msgstr "Messages"
+
+msgid "Calls"
+msgstr "Appels"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Media"
+msgstr "Musique"
+
+msgid "Files"
+msgstr "Fichiers"
+
+msgid "Remote & screen"
+msgstr "Contrôle et écran"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Theme: system"
+msgstr "Thème : système"
+
+msgid "Theme: light"
+msgstr "Thème : clair"
+
+msgid "Theme: dark"
+msgstr "Thème : sombre"
+
+msgid "OsmoLink · {} ({}%)"
+msgstr "OsmoLink · {} ({} %)"
+
+msgid "OsmoLink · no phone"
+msgstr "OsmoLink · aucun téléphone"
+
+msgid "Open OsmoLink"
+msgstr "Ouvrir OsmoLink"
+
+msgid "Send a file"
+msgstr "Envoyer un fichier"
+
+msgid "Send clipboard"
+msgstr "Envoyer le presse-papiers"
+
+msgid "Ring phone"
+msgstr "Faire sonner"
+
+msgid "Browse files"
+msgstr "Parcourir les fichiers"
+
+msgid "Quit"
+msgstr "Quitter"
+
+msgid "A firewall is active on this PC"
+msgstr "Un pare-feu est actif sur ce PC"
+
+msgid "The firewall of this PC blocks OsmoLink"
+msgstr "Le pare-feu de ce PC bloque OsmoLink"
+
+msgid "Your phone cannot connect until port 47120 is allowed. Your administrator password will be asked."
+msgstr "Ton téléphone ne peut pas se connecter tant que le port 47120 n'est pas autorisé. Ton mot de passe administrateur sera demandé."
+
+msgid "Allowing…"
+msgstr "Autorisation…"
+
+msgid "Allow"
+msgstr "Autoriser"
+
+msgid "Incoming call"
+msgstr "Appel entrant"
+
+msgid "Calling…"
+msgstr "Appel en cours…"
+
+msgid "Decline"
+msgstr "Refuser"
+
+msgid "Answer"
+msgstr "Décrocher"
+
+msgid "Hang up"
+msgstr "Raccrocher"
+
+msgid "Pairing request"
+msgstr "Demande d'appairage"
+
+msgid "“{}” wants to pair with this PC. Check that its screen shows the same code:"
+msgstr "« {} » veut s'appairer avec ce PC. Vérifie que son écran affiche le même code :"
+
+msgid "Reject"
+msgstr "Refuser"
+
+msgid "Codes match"
+msgstr "Les codes correspondent"
+
+msgid "Keypad"
+msgstr "Clavier"
+
+msgid "Enter a number"
+msgstr "Saisis un numéro"
+
+msgid "Delete"
+msgstr "Effacer"
+
+msgid "Recent calls"
+msgstr "Appels récents"
+
+msgid "Contacts"
+msgstr "Contacts"
+
+msgid "Refresh"
+msgstr "Actualiser"
+
+msgid "Search a contact"
+msgstr "Rechercher un contact"
+
+msgid "Loading contacts…"
+msgstr "Chargement des contacts…"
+
+msgid "No contacts"
+msgstr "Aucun contact"
+
+msgid "Allow OsmoLink to read contacts on your phone to see them here."
+msgstr "Autorise OsmoLink à lire les contacts sur ton téléphone pour les voir ici."
+
+msgid "Call"
+msgstr "Appeler"
+
+msgid "Send a message"
+msgstr "Envoyer un message"
+
+msgid "No recent calls"
+msgstr "Aucun appel récent"
+
+msgid "Your call history will appear here."
+msgstr "Ton historique d'appels apparaîtra ici."
+
+msgid "Call back"
+msgstr "Rappeler"
+
+msgid "Your phone as a network drive, and file transfers"
+msgstr "Ton téléphone comme lecteur réseau, et les transferts de fichiers"
+
+msgid "Phone storage is mounted"
+msgstr "Le stockage du téléphone est monté"
+
+msgid "Phone storage"
+msgstr "Stockage du téléphone"
+
+msgid "Storage access not granted"
+msgstr "Accès au stockage non autorisé"
+
+msgid "Mount it to browse your phone in your file manager."
+msgstr "Monte-le pour parcourir ton téléphone dans ton gestionnaire de fichiers."
+
+msgid "Allow “All files access” in OsmoLink on your phone."
+msgstr "Autorise « Accès à tous les fichiers » dans OsmoLink sur ton téléphone."
+
+msgid "Mounting…"
+msgstr "Montage…"
+
+msgid "Mount"
+msgstr "Monter"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Unmount"
+msgstr "Démonter"
+
+msgid "Transfers"
+msgstr "Transferts"
+
+msgid "Received in {}"
+msgstr "Reçus dans {}"
+
+msgid "No transfers"
+msgstr "Aucun transfert"
+
+msgid "Files shared from your phone land in your downloads folder."
+msgstr "Les fichiers partagés depuis ton téléphone arrivent dans ton dossier de téléchargements."
+
+msgid "Received"
+msgstr "Reçu"
+
+msgid "Sent"
+msgstr "Envoyé"
+
+msgid "Welcome back"
+msgstr "Bon retour"
+
+msgid "Connected"
+msgstr "Connecté"
+
+msgid "Battery"
+msgstr "Batterie"
+
+msgid "Charging"
+msgstr "En charge"
+
+msgid "On battery"
+msgstr "Sur batterie"
+
+msgid "Nothing playing"
+msgstr "Aucune lecture en cours"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "Play or pause"
+msgstr "Lecture ou pause"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "Recent notifications"
+msgstr "Notifications récentes"
+
+msgid "See all"
+msgstr "Tout voir"
+
+msgid "You're all caught up."
+msgstr "Rien de nouveau."
+
+msgid "Dismiss"
+msgstr "Ignorer"
+
+msgid "Quick actions"
+msgstr "Actions rapides"
+
+msgid "Pair your phone"
+msgstr "Appairer ton téléphone"
+
+msgid "Your data stays between your devices: no account, no cloud."
+msgstr "Tes données restent entre tes appareils : ni compte, ni cloud."
+
+msgid "Install OsmoLink on your Android phone"
+msgstr "Installe OsmoLink sur ton téléphone Android"
+
+msgid "Connect both devices to the same Wi-Fi"
+msgstr "Connecte les deux appareils au même Wi-Fi"
+
+msgid "Open the app, tap “Pair” and scan this code"
+msgstr "Ouvre l'app, touche « Appairer » et scanne ce code"
+
+msgid "Waiting for a phone…"
+msgstr "En attente d'un téléphone…"
+
+msgid "{} · key {}"
+msgstr "{} · clé {}"
+
+msgid "What's playing on your phone"
+msgstr "Ce qui joue sur ton téléphone"
+
+msgid "Start music or a podcast on your phone to control it from here."
+msgstr "Lance de la musique ou un podcast sur ton téléphone pour le piloter d'ici."
+
+msgid "Not sent"
+msgstr "Non envoyé"
+
+msgid "Sending…"
+msgstr "Envoi…"
+
+msgid "New message"
+msgstr "Nouveau message"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Conversations"
+msgstr "Conversations"
+
+msgid "Filtered ({})"
+msgstr "Filtrés ({})"
+
+msgid "Filtered"
+msgstr "Filtrés"
+
+msgid "Messages from unknown numbers you never answered, and those you mark as spam, are kept here."
+msgstr "Les messages des numéros inconnus auxquels tu n'as jamais répondu, et ceux que tu marques comme indésirables, sont rangés ici."
+
+msgid "No conversations yet."
+msgstr "Aucune conversation pour l'instant."
+
+msgid "Your conversations"
+msgstr "Tes conversations"
+
+msgid "Choose a conversation or start a new one."
+msgstr "Choisis une conversation ou démarres-en une nouvelle."
+
+msgid "Not spam"
+msgstr "Pas indésirable"
+
+msgid "Mark as spam"
+msgstr "Marquer comme indésirable"
+
+msgid "Name or number, then Enter"
+msgstr "Nom ou numéro, puis Entrée"
+
+msgid "Add a recipient"
+msgstr "Ajouter un destinataire"
+
+msgid "Text message (SMS)"
+msgstr "SMS"
+
+msgid "Chat message (RCS)"
+msgstr "Message chat (RCS)"
+
+msgid "Send"
+msgstr "Envoyer"
+
+msgid "Reply"
+msgstr "Répondre"
+
+msgid "Quick reply"
+msgstr "Réponse rapide"
+
+msgid "{} on your phone"
+msgstr "{} sur ton téléphone"
+
+msgid "Clear all"
+msgstr "Tout effacer"
+
+msgid "Notifications from your phone will appear here."
+msgstr "Les notifications de ton téléphone apparaîtront ici."
+
+msgid "Screen mirroring"
+msgstr "Miroir d'écran"
+
+msgid "See and control your phone screen."
+msgstr "Vois et contrôle l'écran de ton téléphone."
+
+msgid "Start"
+msgstr "Démarrer"
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Your phone, on your screen"
+msgstr "Ton téléphone, sur ton écran"
+
+msgid "Your phone will ask you to confirm before sharing its screen."
+msgstr "Ton téléphone te demandera de confirmer avant de partager son écran."
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Recent apps"
+msgstr "Applis récentes"
+
+msgid "Phone camera as webcam"
+msgstr "Caméra du téléphone en webcam"
+
+msgid "Beta"
+msgstr "Bêta"
+
+msgid "Front camera"
+msgstr "Avant"
+
+msgid "Back camera"
+msgstr "Arrière"
+
+msgid "Use as webcam"
+msgstr "Utiliser comme webcam"
+
+msgid "Starting…"
+msgstr "Démarrage…"
+
+msgid "Stop the webcam"
+msgstr "Arrêter la webcam"
+
+msgid "Phone as touchpad"
+msgstr "Téléphone en pavé tactile"
+
+msgid "Open the “Remote” tab on your phone to move the pointer, type, scroll or drive a presentation on this computer."
+msgstr "Ouvre l'onglet « Contrôle » sur ton téléphone pour déplacer le pointeur, taper, faire défiler ou piloter une présentation sur cet ordinateur."
+
+msgid "Find my phone"
+msgstr "Retrouver mon téléphone"
+
+msgid "Rings at full volume, even in silent mode."
+msgstr "Sonne à plein volume, même en mode silencieux."
+
+msgid "Call audio on this PC"
+msgstr "Son des appels sur ce PC"
+
+msgid "Pair over Bluetooth"
+msgstr "Associer en Bluetooth"
+
+msgid "Automatically during calls"
+msgstr "Automatiquement pendant les appels"
+
+msgid "Your voice and your caller's go through this PC."
+msgstr "Ta voix et celle de ton correspondant passent par ce PC."
+
+msgid "Use this PC for calls"
+msgstr "Utiliser ce PC pour les appels"
+
+msgid "Stop using this PC"
+msgstr "Ne plus utiliser ce PC"
+
+msgid "PAIRED DEVICES"
+msgstr "APPAREILS APPAIRÉS"
+
+msgid "No paired device yet."
+msgstr "Aucun appareil appairé pour l'instant."
+
+msgid "key {}"
+msgstr "clé {}"
+
+msgid "Forget"
+msgstr "Oublier"
+
+msgid "SHARING"
+msgstr "PARTAGE"
+
+msgid "Share clipboard automatically"
+msgstr "Partager le presse-papiers automatiquement"
+
+msgid "Text copied on one device can be pasted on the other."
+msgstr "Le texte copié sur un appareil peut être collé sur l'autre."
+
+msgid "Show phone notifications on this PC"
+msgstr "Afficher les notifications du téléphone sur ce PC"
+
+msgid "They always remain visible in OsmoLink."
+msgstr "Elles restent toujours visibles dans OsmoLink."
+
+msgid "Filter messages from unknown numbers"
+msgstr "Filtrer les messages des numéros inconnus"
+
+msgid "Unknown numbers you never answered go to the Filtered tab."
+msgstr "Les numéros inconnus auxquels tu n'as jamais répondu vont dans l'onglet Filtrés."
+
+msgid "Received files folder"
+msgstr "Dossier des fichiers reçus"
+
+msgid "Change"
+msgstr "Changer"
+
+msgid "APPEARANCE AND STARTUP"
+msgstr "APPARENCE ET DÉMARRAGE"
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "System"
+msgstr "Système"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Reduce motion"
+msgstr "Réduire les animations"
+
+msgid "Launch when I log in"
+msgstr "Lancer à l'ouverture de session"
+
+msgid "Start minimized in the tray"
+msgstr "Démarrer réduit dans la barre d'état"
+
+msgid "ABOUT"
+msgstr "À PROPOS"
+
+msgid "OsmoLink {} · free software (GPL-3.0)"
+msgstr "OsmoLink {} · logiciel libre (GPL-3.0)"
+
+msgid "No account, no cloud, no ads, no tracking. Everything stays between your devices."
+msgstr "Sans compte, sans cloud, sans pub, sans pistage. Tout reste entre tes appareils."
+
+msgid "This PC's key: {}"
+msgstr "Clé de ce PC : {}"
+
+msgid "Quit OsmoLink"
+msgstr "Quitter OsmoLink"

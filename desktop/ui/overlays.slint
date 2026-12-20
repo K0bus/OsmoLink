@@ -1,0 +1,163 @@
+import { Tokens } from "tokens.slint";
+import { Phone } from "state.slint";
+import { GlassCard, Icon, Label, Avatar, Button } from "components.slint";
+
+component RoundAction inherits Rectangle {
+    in property <image> icon;
+    in property <color> fill;
+    in property <string> label;
+    callback clicked;
+    width: 64px;
+    height: 64px;
+    border-radius: 32px;
+    background: t.pressed ? fill.darker(0.2) : t.has-hover ? fill.brighter(0.1) : fill;
+    animate background { duration: Tokens.motion-fast; }
+    accessible-role: button;
+    accessible-label: label;
+    accessible-action-default => { root.clicked(); }
+    Icon { source: root.icon; tint: white; size: 26px; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// Fond assombri sous les fenêtres modales.
+component Scrim inherits Rectangle {
+    in property <bool> shown;
+    width: 100%;
+    height: 100%;
+    background: Tokens.dark ? #000000a0 : #0f172a59;
+    opacity: shown ? 1 : 0;
+    visible: self.opacity > 0.01;
+    animate opacity { duration: Tokens.motion-normal; easing: ease-out; }
+    TouchArea { }
+}
+
+// Carte de dialogue : verre presque opaque pour rester lisible.
+component Dialog inherits Rectangle {
+    border-radius: Tokens.radius-xl;
+    background: Tokens.background.with-alpha(0.94);
+    border-width: 1px;
+    border-color: Tokens.glass-border;
+    drop-shadow-blur: 48px;
+    drop-shadow-offset-y: 18px;
+    drop-shadow-color: #00000059;
+    GlassCard {
+        width: 100%;
+        height: 100%;
+        strong: true;
+        radius: Tokens.radius-xl;
+    }
+    @children
+}
+
+export component CallOverlay inherits Rectangle {
+    property <bool> shown: Phone.call-state != "";
+    Scrim { shown: root.shown; }
+    if root.shown: Dialog {
+        width: 340px;
+        height: 400px;
+        VerticalLayout {
+            padding: 32px;
+            spacing: Tokens.space-md;
+            alignment: center;
+            Label {
+                text: Phone.call-state == "ringing" ? @tr("Incoming call") : Phone.call-state == "dialing" ? @tr("Calling…") : Phone.call-duration;
+                muted: true;
+                horizontal-alignment: center;
+            }
+            HorizontalLayout {
+                alignment: center;
+                padding-top: Tokens.space-md;
+                padding-bottom: Tokens.space-md;
+                Avatar {
+                    size: 96px;
+                    initial: Phone.call-initial;
+                    photo: Phone.call-photo;
+                    has-photo: Phone.call-has-photo;
+                }
+            }
+            Label {
+                text: Phone.call-name != "" ? Phone.call-name : Phone.call-number;
+                font-size: Tokens.font-title;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+            if Phone.call-name != "": Label { text: Phone.call-number; muted: true; horizontal-alignment: center; }
+            Rectangle { vertical-stretch: 1; }
+            HorizontalLayout {
+                alignment: center;
+                spacing: 48px;
+                if Phone.call-state == "ringing": RoundAction {
+                    icon: @image-url("icons/hangup.svg");
+                    fill: Tokens.danger;
+                    label: @tr("Decline");
+                    clicked => { Phone.reject-call(); }
+                }
+                if Phone.call-state == "ringing": RoundAction {
+                    icon: @image-url("icons/phone-fill.svg");
+                    fill: Tokens.success;
+                    label: @tr("Answer");
+                    clicked => { Phone.answer-call(); }
+                }
+                if Phone.call-state != "ringing": RoundAction {
+                    icon: @image-url("icons/hangup.svg");
+                    fill: Tokens.danger;
+                    label: @tr("Hang up");
+                    clicked => { Phone.hang-up(); }
+                }
+            }
+        }
+    }
+}
+
+export component PairingOverlay inherits Rectangle {
+    Scrim { shown: Phone.pairing-pending; }
+    if Phone.pairing-pending: Dialog {
+        width: 420px;
+        height: dialog-layout.preferred-height;
+        dialog-layout := VerticalLayout {
+            padding: 32px;
+            spacing: Tokens.space-md;
+            Label { text: @tr("Pairing request"); font-size: Tokens.font-title; font-weight: 700; }
+            Label {
+                text: @tr("“{}” wants to pair with this PC. Check that its screen shows the same code:", Phone.pairing-name);
+                muted: true;
+                wrap: word-wrap;
+            }
+            Rectangle {
+                height: 72px;
+                border-radius: Tokens.radius-md;
+                background: Tokens.accent-soft;
+                Text {
+                    text: Phone.pairing-sas;
+                    color: Tokens.text;
+                    font-size: 32px;
+                    font-weight: 700;
+                    letter-spacing: 4px;
+                }
+            }
+            HorizontalLayout {
+                spacing: Tokens.space-sm;
+                alignment: end;
+                Button { text: @tr("Reject"); clicked => { Phone.respond-pairing(false); } }
+                Button { text: @tr("Codes match"); primary: true; clicked => { Phone.respond-pairing(true); } }
+            }
+        }
+    }
+}
+
+// Message éphémère en bas de la fenêtre (occupe toute la zone, sans capter la souris).
+export component Toast inherits Rectangle {
+    property <bool> shown: Phone.toast != "";
+    pill := Rectangle {
+        height: 44px;
+        width: min(root.width - 48px, label.preferred-width + 40px);
+        x: (root.width - self.width) / 2;
+        y: root.shown ? root.height - self.height - 28px : root.height - self.height - 12px;
+        border-radius: 22px;
+        background: Tokens.text;
+        opacity: root.shown ? 0.94 : 0;
+        visible: self.opacity > 0.01;
+        animate opacity, y { duration: Tokens.motion-normal; easing: ease-out; }
+        label := Text { text: Phone.toast; color: Tokens.background; font-size: Tokens.font-body; font-weight: 500; }
+    }
+}

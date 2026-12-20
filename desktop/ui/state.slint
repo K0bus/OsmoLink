@@ -1,0 +1,256 @@
+// État partagé entre l'interface et le code Rust.
+// Rust remplit les propriétés `in` et répond aux callbacks.
+
+export struct NotificationItem {
+    key: string,
+    app: string,
+    initial: string,
+    title: string,
+    text: string,
+    time: string,
+    icon: image,
+    has-icon: bool,
+    can-reply: bool,
+    reply-action: string,
+    dismissable: bool,
+}
+
+export struct ThreadItem {
+    id: string,
+    title: string,
+    subtitle: string,
+    time: string,
+    unread: int,
+    initial: string,
+    avatar: image,
+    has-avatar: bool,
+    addresses: string,
+    // Canal du dernier message : "RCS", "MMS" ou "" (SMS)
+    channel: string,
+}
+
+export struct MessageItem {
+    body: string,
+    time: string,
+    outgoing: bool,
+    image: image,
+    has-image: bool,
+    pending: bool,
+    failed: bool,
+    day: string,
+    // "SMS", "RCS" ou "MMS"
+    channel: string,
+    // Expéditeur dans une conversation de groupe RCS
+    sender: string,
+}
+
+export struct CallItem {
+    name: string,
+    number: string,
+    // 0 entrant, 1 sortant, 2 manqué, 3 refusé
+    kind: int,
+    time: string,
+    duration: string,
+}
+
+export struct ContactItem {
+    name: string,
+    number: string,
+    initial: string,
+    photo: image,
+    has-photo: bool,
+}
+
+export struct NowPlaying {
+    available: bool,
+    title: string,
+    artist: string,
+    app: string,
+    playing: bool,
+    progress: float,
+    position: string,
+    duration: string,
+    art: image,
+    has-art: bool,
+    volume: int,
+    has-volume: bool,
+}
+
+export struct PairedItem {
+    fingerprint: string,
+    name: string,
+    short: string,
+    connected: bool,
+    phone: bool,
+}
+
+export struct TransferItem {
+    id: string,
+    name: string,
+    progress: float,
+    incoming: bool,
+    finished: bool,
+    error: string,
+    path: string,
+}
+
+export global Phone {
+    // Connexion
+    in property <bool> connected;
+    in property <string> name;
+    in property <int> battery-level;
+    in property <bool> charging;
+    in property <string> transport: "Wi-Fi";
+    in property <string> network;
+
+    // Appairage
+    in property <image> qr-code;
+    in property <string> pc-name;
+    in property <string> fingerprint;
+    in property <string> pairing-sas;
+    in property <string> pairing-name;
+    in property <bool> pairing-pending;
+
+    // Notifications
+    in property <[NotificationItem]> notifications;
+
+    // Messages
+    in property <[ThreadItem]> threads;
+    in property <string> current-thread;
+    in property <string> current-title;
+    in property <string> current-addresses;
+    in property <[MessageItem]> messages;
+    in property <bool> threads-loading;
+    // Suggestions de destinataires (nouveau message)
+    in property <[ContactItem]> contacts;
+    // Destinataires choisis, en pastilles
+    in property <[ContactItem]> recipients;
+    in-out property <bool> composing-new;
+    in-out property <string> compose-to;
+    // 0 : conversations, 1 : filtrées (inconnus et indésirables)
+    in-out property <int> threads-tab;
+    in property <int> filtered-count;
+    in property <bool> current-filtered;
+    // Canal du prochain envoi dans la conversation ouverte : "SMS" ou "RCS"
+    in property <string> send-channel: "SMS";
+    in property <bool> can-send: true;
+    in property <string> send-hint;
+    in-out property <bool> filter-unknown: true;
+
+    // Carnet de contacts (onglet Contacts de la page Appels)
+    in property <[ContactItem]> directory;
+    in property <int> contacts-total;
+    in property <bool> contacts-loading;
+
+    // Appels
+    in property <[CallItem]> call-log;
+    in property <string> call-state; // "", "ringing", "dialing", "active"
+    in property <string> call-name;
+    in property <string> call-number;
+    in property <string> call-initial;
+    in property <image> call-photo;
+    in property <bool> call-has-photo;
+    in property <string> call-duration;
+
+    // Musique
+    in property <NowPlaying> now-playing;
+
+    // Fichiers
+    in property <bool> fs-available;
+    in property <bool> fs-mounted;
+    in property <bool> fs-busy;
+    in property <string> fs-location;
+    in property <float> fs-used;
+    in property <string> fs-space;
+    in property <[TransferItem]> transfers;
+    in property <string> downloads-dir;
+
+    // Écran
+    in property <bool> mirroring;
+    in property <image> screen;
+    in property <float> screen-ratio: 0.5;
+
+    // Bluetooth / audio d'appel
+    in property <bool> bluetooth-available;
+    in property <bool> call-audio-available;
+    in property <bool> call-audio-connected;
+    in property <string> call-audio-status;
+    in property <bool> call-audio-pairable;
+    in-out property <bool> call-audio-auto: true;
+
+    // Réglages
+    in property <[PairedItem]> paired;
+    in-out property <bool> clipboard-auto;
+    in-out property <bool> show-notifications;
+    in-out property <bool> start-hidden;
+    in property <string> app-version;
+
+    // Pare-feu : 0 ouvert, 1 bloque OsmoLink, 2 inconnu (ufw), 3 en cours
+    in property <int> firewall;
+
+    // Message éphémère
+    in property <string> toast;
+
+    callback dismiss-notification(string);
+    callback clear-notifications();
+    callback reply-notification(string, string, string);
+    callback open-notification-app(string);
+
+    callback refresh-threads();
+    callback filter-threads(string);
+    callback open-thread(string);
+    callback send-message(string, string);
+    callback search-contacts(string);
+    callback add-recipient(string);
+    callback pick-recipient(string, string);
+    callback remove-recipient(int);
+    callback set-threads-tab(int);
+    callback mark-spam(bool);
+    callback filter-directory(string);
+    callback refresh-contacts();
+
+    callback answer-call();
+    callback reject-call();
+    callback hang-up();
+    callback dial(string);
+    pure callback drop-last(string) -> string;
+    callback refresh-calls();
+
+    callback media(string);
+    callback media-seek(float);
+    callback media-volume(int);
+
+    callback send-file();
+    callback send-clipboard();
+    callback ring-phone();
+    callback mount-files();
+    callback unmount-files();
+    callback open-files();
+    callback open-transfer(string);
+    callback choose-downloads();
+
+    callback start-mirror();
+    callback stop-mirror();
+    callback screen-touch(int, float, float);
+    callback screen-nav(string);
+
+    callback open-firewall();
+    callback connect-call-audio();
+    callback disconnect-call-audio();
+    callback pair-bluetooth();
+    in-out property <bool> autostart;
+    callback set-autostart(bool);
+    // Webcam : 0 arrêtée, 1 démarrage, 2 active.
+    in property <int> webcam;
+    in property <string> webcam-status;
+    in property <bool> webcam-supported;
+    in-out property <int> webcam-facing; // 0 avant, 1 arrière
+    callback webcam-start();
+    callback webcam-stop();
+
+    callback respond-pairing(bool);
+    callback unpair(string);
+    callback settings-changed();
+    callback theme-changed(int);
+    callback quit();
+}

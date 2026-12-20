@@ -1,0 +1,167 @@
+{
+  "@@locale": "fr",
+  "appTitle": "OsmoLink",
+  "tabHome": "Accueil",
+  "tabRemote": "Contrôle",
+  "tabSettings": "Réglages",
+  "homeGreeting": "Ton téléphone, relié à ton ordinateur.",
+  "connectedTo": "Connecté à {name}",
+  "@connectedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectedBody": "Notifications, SMS, appels, musique et fichiers sont disponibles sur ton ordinateur.",
+  "searchingTitle": "Recherche de ton ordinateur…",
+  "searchingBody": "Vérifie qu'OsmoLink est ouvert sur ton ordinateur et que vous êtes sur le même Wi-Fi.",
+  "noComputerTitle": "Aucun ordinateur appairé",
+  "noComputerBody": "Ouvre OsmoLink sur ton ordinateur, puis appaire-le avec ce téléphone.",
+  "pairComputer": "Appairer un ordinateur",
+  "reconnect": "Réessayer",
+  "quickActions": "Actions rapides",
+  "sendClipboard": "Envoyer le presse-papiers",
+  "sendFiles": "Envoyer des fichiers",
+  "clipboardSent": "Presse-papiers envoyé",
+  "clipboardEmpty": "Le presse-papiers est vide",
+  "shareHint": "Astuce : dans n'importe quelle appli, « Partager » → OsmoLink envoie un lien, un texte ou un fichier à ton PC.",
+  "permissionsMissingTitle": "Quelques autorisations manquent",
+  "permissionsMissingBody": "Sans elles, certaines fonctions restent éteintes.",
+  "review": "Voir",
+  "transfers": "Transferts",
+  "received": "Reçu",
+  "sent": "Envoyé",
+  "failed": "Échec",
+  "thisDevice": "Cet appareil",
+  "deviceKey": "Clé {key}",
+  "@deviceKey": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingTitle": "Appairer un ordinateur",
+  "pairingNearby": "Ordinateurs à proximité",
+  "pairingSearching": "Recherche sur ton réseau Wi-Fi…",
+  "pairingManual": "Saisir une adresse",
+  "pairingAddressHint": "192.168.1.20",
+  "pairingConnect": "Se connecter",
+  "pairingQrTitle": "Avec le QR code",
+  "pairingQrBody": "Scanne le QR code affiché par ton ordinateur avec l'appareil photo : il ouvre directement OsmoLink. Tu peux aussi coller le lien ci-dessous.",
+  "pairingLinkHint": "osmolink://pair?…",
+  "pairingCheck": "Appairer",
+  "pairingCompare": "Vérifie que {name} affiche le même code, puis confirme sur l'ordinateur.",
+  "@pairingCompare": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingWaiting": "Connexion…",
+  "pairingDone": "Appairé avec {name}",
+  "@pairingDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingDoneBody": "Ton téléphone se reconnectera tout seul dès que les deux appareils seront sur le même réseau.",
+  "pairingFailed": "Échec de l'appairage : {error}",
+  "@pairingFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "Fermer",
+  "alreadyPaired": "Déjà appairé",
+  "remoteTitle": "Contrôle du PC",
+  "notConnected": "Connecte un ordinateur pour l'utiliser.",
+  "touchpad": "Pavé tactile",
+  "touchpadHint": "Glisse pour déplacer · touche pour cliquer · deux doigts pour défiler · appui long pour le clic droit",
+  "keyboard": "Clavier",
+  "typeHere": "Tape ici pour écrire sur le PC",
+  "presentation": "Présentation",
+  "previousSlide": "Précédente",
+  "nextSlide": "Suivante",
+  "leftClick": "Clic",
+  "rightClick": "Clic droit",
+  "settingsTitle": "Réglages",
+  "pairedComputers": "Ordinateurs appairés",
+  "noPaired": "Aucun ordinateur appairé pour l'instant.",
+  "connected": "Connecté",
+  "notConnectedShort": "Non connecté",
+  "forget": "Oublier",
+  "forgetConfirm": "Oublier {name} ? Il faudra l'appairer à nouveau.",
+  "@forgetConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Annuler",
+  "permissionsTitle": "Autorisations",
+  "permissionsIntro": "OsmoLink ne demande que ce qui sert à une fonction. Tout reste entre ton téléphone et ton ordinateur.",
+  "permNotifications": "Notifications",
+  "permNotificationsDesc": "Les afficher sur le PC, y répondre, et piloter la musique.",
+  "permSms": "SMS",
+  "permSmsDesc": "Lire et envoyer tes SMS depuis le PC.",
+  "permCalls": "Appels",
+  "permCallsDesc": "Voir qui appelle, décrocher, raccrocher et appeler depuis le PC.",
+  "permContacts": "Contacts",
+  "permContactsDesc": "Afficher les noms plutôt que les numéros.",
+  "permFiles": "Tous les fichiers",
+  "permFilesDesc": "Parcourir ton téléphone comme un lecteur réseau sur le PC.",
+  "permAccessibility": "Contrôle à distance",
+  "permAccessibilityDesc": "Toucher l'écran depuis le PC pendant le miroir d'écran.",
+  "permBattery": "Rester connecté",
+  "permBatteryDesc": "Éviter que le système coupe la liaison en arrière-plan.",
+  "permBluetooth": "Bluetooth",
+  "permBluetoothDesc": "Se connecter au PC sans Wi-Fi.",
+  "permPostNotifications": "Alertes",
+  "permPostNotificationsDesc": "Fichier reçu, demande de partage d'écran, sonnerie.",
+  "grant": "Autoriser",
+  "granted": "Autorisé",
+  "appearance": "Apparence",
+  "themeSystem": "Système",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "about": "À propos",
+  "aboutBody": "Logiciel libre (GPL-3.0). Sans compte, sans cloud, sans pub, sans pistage.",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTitle": "Bienvenue dans OsmoLink",
+  "onboardingBody": "Relie ton téléphone à ton ordinateur, directement, sans compte ni serveur. Commence par choisir ce que tu veux partager.",
+  "onboardingContinue": "Continuer",
+  "onboardingLater": "Plus tard",
+  "sharedFile": "Envoi de {name}…",
+  "@sharedFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedUrl": "Lien ouvert sur ton PC",
+  "sharedText": "Texte copié sur ton PC",
+  "shareFailed": "Envoi impossible : {reason}",
+  "@shareFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
+}
