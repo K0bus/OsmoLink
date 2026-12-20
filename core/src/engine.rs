@@ -397,7 +397,7 @@ impl Engine {
     // Connexions
 
     async fn listen(self, port: u16) -> Result<(), Error> {
-        let listener = match TcpListener::bind(("::", port)).await {
+        let listener = match dual_stack_listener(port) {
             Ok(l) => l,
             Err(_) => TcpListener::bind(("0.0.0.0", port)).await?,
         };
@@ -1230,6 +1230,21 @@ fn unique_path(dir: &Path, name: &str) -> PathBuf {
         .map(|i| dir.join(format!("{stem} ({i}){ext}")))
         .find(|c| !c.exists())
         .expect("suite infinie")
+}
+
+/// Écoute en IPv6 **et** IPv4 sur le même port. Windows (et certains BSD)
+/// réservent par défaut une socket `::` à l'IPv6 : sans `only_v6(false)`, le
+/// téléphone, qui se connecte presque toujours en IPv4, serait refusé.
+fn dual_stack_listener(port: u16) -> std::io::Result<TcpListener> {
+    use socket2::{Domain, Protocol, Socket, Type};
+    let socket = Socket::new(Domain::IPV6, Type::STREAM, Some(Protocol::TCP))?;
+    socket.set_only_v6(false)?;
+    #[cfg(unix)]
+    socket.set_reuse_address(true)?;
+    socket.bind(&std::net::SocketAddr::from((std::net::Ipv6Addr::UNSPECIFIED, port)).into())?;
+    socket.listen(128)?;
+    socket.set_nonblocking(true)?;
+    TcpListener::from_std(socket.into())
 }
 
 #[cfg(test)]
