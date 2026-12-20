@@ -2,6 +2,9 @@
 //! d'OsmoLink et, sur demande de l'utilisateur, l'autorise (le système
 //! demande alors le mot de passe administrateur).
 
+// macOS : pas de réglage automatique ; Windows : pas d'état « inconnu ».
+#![cfg_attr(not(target_os = "linux"), allow(dead_code))]
+
 use std::process::{Command, Stdio};
 
 /// Ports à ouvrir : connexion chiffrée et découverte mDNS.
