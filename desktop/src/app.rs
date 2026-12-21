@@ -61,6 +61,8 @@ pub struct App {
     webcam: Mutex<(Option<PathBuf>, Option<crate::platform::webcam::Webcam>)>,
 }
 
+// L'audio des appels (HFP) n'existe que sous Linux.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 #[derive(Default)]
 struct CallAudio {
     in_call: bool,
