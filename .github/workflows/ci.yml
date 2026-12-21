@@ -56,6 +56,9 @@ jobs:
         with:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
+        with:
+          # Les PR lisent le cache de main sans en créer (quota de 10 Go par dépôt).
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Dépendances système (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev libdbus-1-dev
@@ -73,7 +76,13 @@ jobs:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+          targets: aarch64-linux-android
+      # cargokit compile le Rust du téléphone dans android/build/osmolink_bridge/build.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "android/rust -> ../build/osmolink_bridge/build"
+          key: android
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -88,7 +97,9 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --debug
+      # Une seule architecture suffit pour vérifier la compilation ; la
+      # publication construit les quatre.
+      - run: flutter build apk --debug --target-platform android-arm64
       - uses: actions/upload-artifact@v7
         with:
           name: osmolink-debug-apk
