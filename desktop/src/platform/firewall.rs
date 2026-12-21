@@ -1,6 +1,7 @@
 //! Pare-feu du système : vérifie que le téléphone peut joindre le port
-//! d'OsmoLink et, sur demande de l'utilisateur, l'autorise (le système
-//! demande alors le mot de passe administrateur).
+//! d'OsmoLink et, seulement quand l'utilisateur clique sur le bouton prévu,
+//! l'autorise (le système demande alors le mot de passe administrateur).
+//! La vérification ne doit jamais déclencher de demande de mot de passe.
 
 // macOS : pas de réglage automatique ; Windows : pas d'état « inconnu ».
 #![cfg_attr(not(target_os = "linux"), allow(dead_code))]
@@ -62,10 +63,17 @@ pub fn check() -> State {
     #[cfg(target_os = "linux")]
     {
         if let Some(zones) = firewalld_zones() {
+            // On lit la configuration permanente : firewalld la donne sans
+            // droits, alors que la lecture des règles actives exige souvent
+            // le mot de passe administrateur (politique polkit « server »
+            // de Fedora et dérivées). `open()` écrit les deux.
             let port = format!("--query-port={TCP_PORT}/tcp");
-            let open = zones
-                .iter()
-                .all(|z| ok("firewall-cmd", &[&format!("--zone={z}"), &port]));
+            let open = zones.iter().all(|z| {
+                ok(
+                    "firewall-cmd",
+                    &["--permanent", &format!("--zone={z}"), &port],
+                )
+            });
             return if open { State::Open } else { State::Blocked };
         }
         if ufw_active() {

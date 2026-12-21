@@ -282,3 +282,55 @@ export component PairingPage inherits Page {
         }
     }
 }
+
+// Attente d'un téléphone déjà appairé, au démarrage : évite d'afficher le
+// code d'appairage pendant les secondes que prend la reconnexion.
+export component SearchingPage inherits Page {
+    VerticalLayout {
+        alignment: center;
+        spacing: Tokens.space-lg;
+        HorizontalLayout {
+            alignment: center;
+            FirewallNotice { width: 720px; state: Phone.firewall; allow => { Phone.open-firewall(); } }
+        }
+        HorizontalLayout {
+            alignment: center;
+            GlassCard {
+                strong: true;
+                width: 480px;
+                VerticalLayout {
+                    padding: 40px;
+                    spacing: Tokens.space-md;
+                    alignment: center;
+                    HorizontalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 72px;
+                            height: 72px;
+                            border-radius: 36px;
+                            background: Tokens.accent-soft;
+                            Icon {
+                                source: @image-url("../icons/smartphone.svg");
+                                size: 32px;
+                                tint: Tokens.accent;
+                            }
+                        }
+                    }
+                    Label {
+                        text: @tr("Looking for {}…", Phone.searching-name);
+                        font-size: Tokens.font-title;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        wrap: word-wrap;
+                    }
+                    Label {
+                        text: @tr("Make sure the phone is on the same Wi-Fi network as this PC.");
+                        muted: true;
+                        horizontal-alignment: center;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+    }
+}

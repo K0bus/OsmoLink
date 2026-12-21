@@ -831,6 +831,21 @@ impl App {
         self.refresh_call_audio();
         Self::check_firewall();
 
+        // Un téléphone déjà appairé se reconnecte en général en quelques
+        // secondes : on l'attend avant de montrer le code d'appairage.
+        let known = self
+            .engine
+            .paired()
+            .into_iter()
+            .find(|d| matches!(d.kind, DeviceKind::Phone | DeviceKind::Tablet));
+        if let Some(d) = known {
+            p.set_searching(true);
+            p.set_searching_name(d.name.into());
+            slint::Timer::single_shot(SEARCH_DELAY, || {
+                ui::with(|s| s.phone().set_searching(false));
+            });
+        }
+
         p.on_open_firewall(|| {
             ui::with(|s| s.phone().set_firewall(3));
             std::thread::spawn(|| {
@@ -1740,6 +1755,9 @@ pub fn sync_tray(s: &UiState) {
         t.set_battery(p.get_battery_level());
     }
 }
+
+/// Temps laissé à un téléphone appairé pour se reconnecter au démarrage.
+const SEARCH_DELAY: std::time::Duration = std::time::Duration::from_secs(8);
 
 fn firewall_code(state: crate::platform::firewall::State) -> i32 {
     use crate::platform::firewall::State;

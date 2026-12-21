@@ -7,6 +7,18 @@ sert de note de publication sur GitHub.
 
 ## [Non publié]
 
+### Modifié
+
+- Bureau : au démarrage, si un téléphone est déjà appairé, OsmoLink l'attend
+  quelques secondes (« Recherche de … ») avant d'afficher le code
+  d'appairage.
+
+### Corrigé
+
+- Bureau (Linux, firewalld) : la vérification du pare-feu au démarrage ne
+  demande plus le mot de passe administrateur, même quand le port est déjà
+  ouvert ; il n'est demandé qu'au clic sur « Autoriser ».
+
 ## [0.1.0] - 2026-12-21
 
 Première version publique.
