@@ -1,12 +1,13 @@
-# Recette pour fdroiddata (metadata/dev.osmolink.app.yml).
-# Mise à jour automatique : F-Droid suit les étiquettes vX.Y.Z (UpdateCheckMode: Tags).
 Categories:
-  - Connectivity
-  - System
+  - File Transfer
+  - Notification
+  - Phone & SMS
+  - Remote Access
 License: GPL-3.0-or-later
+AuthorName: K0bus
 SourceCode: https://github.com/K0bus/OsmoLink
 IssueTracker: https://github.com/K0bus/OsmoLink/issues
-Changelog: https://github.com/K0bus/OsmoLink/blob/main/CHANGELOG.md
+Changelog: https://github.com/K0bus/OsmoLink/blob/HEAD/CHANGELOG.md
 
 AutoName: OsmoLink
 
@@ -16,35 +17,36 @@ Repo: https://github.com/K0bus/OsmoLink.git
 Builds:
   - versionName: 0.1.0
     versionCode: 100
-    commit: v0.1.0
+    commit: ce2c22a68fdaa6dd7508e119005c5c00145a68e5
     subdir: android
     sudo:
       - apt-get update
-      - apt-get install -y -t bookworm-backports openjdk-21-jdk-headless
+      - apt-get install -y rustup gcc libc-dev
     output: build/app/outputs/flutter-apk/app-release.apk
     srclibs:
       - flutter@stable
-      - rustup@1.27.1
     rm:
-      - android/ios
-      - android/macos
-      - android/windows
-      - android/linux
-      - android/web
+      - android/rust_builder/ios
+      - android/rust_builder/linux
+      - android/rust_builder/macos
+      - android/rust_builder/windows
     prebuild:
-      - $$rustup$$/rustup-init.sh -y --profile minimal
-      - source $HOME/.cargo/env
+      - sed -i -e '/signingConfig = signingConfigs.getByName/d' android/app/build.gradle.kts
+      - rustup default 1.100.1
       - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - git -C $$flutter$$ checkout -f 3.50.3
+      - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter config --no-analytics
-      - $$flutter$$/bin/flutter pub get
-    scanignore:
-      - android/rust/target
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+    scandelete:
+      - android/.pub-cache
     build:
-      - source $HOME/.cargo/env
-      - $$flutter$$/bin/flutter build apk --release --split-per-abi=false
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter build apk --release
     ndk: r28c
 
 AutoUpdateMode: Version
-UpdateCheckMode: Tags
+UpdateCheckMode: Tags ^v[\d.]+$
+UpdateCheckData: android/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
 CurrentVersion: 0.1.0
 CurrentVersionCode: 100
