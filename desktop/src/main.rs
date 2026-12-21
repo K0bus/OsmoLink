@@ -12,6 +12,7 @@ mod demo;
 mod fmt;
 mod i18n;
 mod platform;
+mod popups;
 mod settings;
 mod ui;
 
@@ -29,6 +30,9 @@ fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().collect();
     if args.get(1).map(String::as_str) == Some("--screenshot") {
         return demo::screenshot(&args[2..]);
+    }
+    if args.get(1).map(String::as_str) == Some(popups::ARG) {
+        return popups::run();
     }
     tracing_subscriber::fmt()
         .with_env_filter(
@@ -149,6 +153,7 @@ fn main() -> anyhow::Result<()> {
 
     if demo {
         ui::with(demo::fill);
+        demo::popups();
     } else {
         rt.spawn(app.clone().run_events(events));
         #[cfg(target_os = "linux")]

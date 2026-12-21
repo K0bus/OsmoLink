@@ -18,7 +18,7 @@ use crate::platform::clipboard::Clipboard;
 use crate::platform::input::Input;
 use crate::platform::media::MediaBridge;
 use crate::platform::mount::{self, Mounted};
-use crate::platform::notify::{self, Note, Urgency};
+use crate::platform::notify::{self, Note, Response, Urgency};
 use crate::platform::screen::ScreenDecoder;
 use crate::settings::Settings;
 use crate::ui::{self, ContactData, MessageData, ThreadData, UiState, decode, image, post};
@@ -26,6 +26,24 @@ use crate::{CallItem, ContactItem, NotificationItem, NowPlaying, PairedItem, Tra
 
 /// Port local préféré du pont WebDAV.
 const BRIDGE_PORT: u16 = 47121;
+
+// Pages de la fenêtre principale (voir `AppWindow` dans app.slint).
+const PAGE_HOME: i32 = 0;
+const PAGE_CALLS: i32 = 2;
+const PAGE_NOTIFICATIONS: i32 = 3;
+const PAGE_FILES: i32 = 5;
+/// Étiquette de la notification d'appel entrant.
+const CALL_TAG: &str = "call";
+
+/// Clic sur une notification : la fenêtre principale s'ouvre à la bonne page.
+fn open_page(page: i32) {
+    post(move |s| {
+        let _ = s.window.show();
+        s.window.set_page(page);
+        use slint::winit_030::WinitWindowAccessor;
+        s.window.window().with_winit_window(|w| w.focus_window());
+    });
+}
 
 #[derive(Clone, Default)]
 struct PhoneInfo {
@@ -309,9 +327,11 @@ impl App {
                 {
                     let mut note = Note::new(tr("File received"), name.clone());
                     note.actions.push(("open".into(), tr("Open")));
-                    notify::show(note, move |action| {
-                        let _ = open::that_detached(&p);
-                        let _ = action;
+                    notify::show(note, move |r| match r {
+                        Response::Action(_) => {
+                            let _ = open::that_detached(&p);
+                        }
+                        _ => open_page(PAGE_FILES),
                     });
                 }
                 post(move |s| {
@@ -340,7 +360,8 @@ impl App {
                 if level <= 15 && before > 15 && !b.charging {
                     let mut n = Note::new(tr("Phone battery low"), format!("{level} %"));
                     n.urgency = Urgency::Critical;
-                    notify::show(n, |_| {});
+                    n.tag = Some("battery".into());
+                    notify::show(n, |_| open_page(PAGE_HOME));
                 }
                 post(move |s| {
                     s.phone().set_battery_level(level);
@@ -364,23 +385,28 @@ impl App {
             }
             Message::Notification(n) => {
                 let icon = n.icon_png.as_deref().and_then(|b| decode(b, 96));
+                let reply = n.actions.iter().find(|a| a.reply).map(|a| a.id.clone());
                 if self.prefs.lock().unwrap().show_notifications {
-                    let mut note = Note::new(
-                        if n.title.is_empty() {
-                            n.app_name.clone()
-                        } else {
-                            format!("{} · {}", n.title, n.app_name)
-                        },
-                        n.text.clone(),
-                    );
+                    let mut note = Note::new(n.title.clone(), n.text.clone());
+                    note.app = n.app_name.clone();
+                    if notify::system_mode() && !n.title.is_empty() {
+                        // Le système n'affiche pas d'en-tête d'application.
+                        note.title = format!("{} · {}", n.title, n.app_name);
+                    }
                     note.icon = icon.clone();
-                    notify::show(note, |_| {
-                        post(|s| {
-                            let _ = s.window.show();
-                        })
+                    note.reply = reply.is_some();
+                    note.tag = Some(format!("n:{}", n.key));
+                    let app = self.clone();
+                    let (key, action) = (n.key.clone(), reply.clone().unwrap_or_default());
+                    notify::show(note, move |r| match r {
+                        Response::Reply(text) => app.send(Message::NotificationAction {
+                            key,
+                            action_id: action,
+                            reply: Some(text),
+                        }),
+                        _ => open_page(PAGE_NOTIFICATIONS),
                     });
                 }
-                let reply = n.actions.iter().find(|a| a.reply).map(|a| a.id.clone());
                 post(move |s| {
                     let (img, has) = image(&icon);
                     s.upsert_notification(NotificationItem {
@@ -398,7 +424,10 @@ impl App {
                     });
                 });
             }
-            Message::NotificationRemoved { key } => post(move |s| s.remove_notification(&key)),
+            Message::NotificationRemoved { key } => {
+                notify::close(&format!("n:{key}"));
+                post(move |s| s.remove_notification(&key))
+            }
             Message::SmsThreads { threads } => {
                 let data: Vec<ThreadData> = threads
                     .into_iter()
@@ -626,7 +655,7 @@ impl App {
             Message::Ring => {
                 let mut n = Note::new("OsmoLink", tr("Your phone is ringing"));
                 n.urgency = Urgency::Critical;
-                notify::show(n, |_| {});
+                notify::show(n, |_| open_page(PAGE_HOME));
             }
             _ => {}
         }
@@ -656,10 +685,11 @@ impl App {
                     ("answer".into(), tr("Answer")),
                     ("decline".into(), tr("Decline")),
                 ];
+                n.tag = Some(CALL_TAG.into());
                 let app = self.clone();
-                notify::show(n, move |a| match a.as_str() {
-                    "answer" => app.send(Message::CallAnswer),
-                    "decline" => app.send(Message::CallReject),
+                notify::show(n, move |r| match r {
+                    Response::Action(a) if a == "answer" => app.send(Message::CallAnswer),
+                    Response::Action(a) if a == "decline" => app.send(Message::CallReject),
                     _ => post(|s| {
                         let _ = s.window.show();
                     }),
@@ -675,12 +705,16 @@ impl App {
                             name.clone()
                         },
                     ),
-                    |_| {},
+                    |_| open_page(PAGE_CALLS),
                 );
                 self.send(Message::CallLogRequest { limit: 100 });
             }
             CallState::Ended => self.send(Message::CallLogRequest { limit: 100 }),
             _ => {}
+        }
+        if ev.state != CallState::Ringing {
+            // Décroché, refusé ou manqué : la carte d'appel entrant n'a plus lieu d'être.
+            notify::close(CALL_TAG);
         }
         self.call_audio_for(ev.state);
         post(move |s| {
@@ -812,6 +846,17 @@ impl App {
         let p = s.phone();
         p.set_clipboard_auto(prefs.clipboard_auto);
         p.set_show_notifications(prefs.show_notifications);
+        p.set_system_notifications(prefs.system_notifications);
+        notify::set_system(prefs.system_notifications);
+        notify::set_style(prefs.theme_mode, prefs.reduce_motion);
+        p.on_test_notification(|| {
+            let mut n = Note::new(
+                tr("OsmoLink notifications"),
+                tr("Phone notifications, calls and received files appear here."),
+            );
+            n.tag = Some("test".into());
+            notify::show(n, |_| {});
+        });
         p.set_start_hidden(prefs.start_hidden);
         p.set_autostart(crate::platform::autostart::enabled());
         p.on_set_autostart(|on| {
@@ -1187,16 +1232,24 @@ impl App {
                 let mut prefs = a.prefs.lock().unwrap();
                 prefs.clipboard_auto = p.get_clipboard_auto();
                 prefs.show_notifications = p.get_show_notifications();
+                prefs.system_notifications = p.get_system_notifications();
+                notify::set_system(prefs.system_notifications);
                 prefs.start_hidden = p.get_start_hidden();
                 prefs.filter_unknown = p.get_filter_unknown();
                 prefs.call_audio_auto = p.get_call_audio_auto();
                 prefs.reduce_motion = s.window.global::<crate::Tokens>().get_reduce_motion();
+                notify::set_style(prefs.theme_mode, prefs.reduce_motion);
             });
             a.save_prefs();
         });
         let a = self.clone();
         p.on_theme_changed(move |mode| {
-            a.prefs.lock().unwrap().theme_mode = mode;
+            let reduce_motion = {
+                let mut prefs = a.prefs.lock().unwrap();
+                prefs.theme_mode = mode;
+                prefs.reduce_motion
+            };
+            notify::set_style(mode, reduce_motion);
             a.save_prefs();
         });
         p.on_quit(|| {
