@@ -3,6 +3,10 @@
 //! `OSMOLINK_DEMO=1` remplit l'interface avec des données fictives pour
 //! travailler le design sans téléphone.
 
+// Windows : pas de fenêtre de terminal à côté de l'application (en debug,
+// on la garde pour lire les journaux).
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod app;
 mod demo;
 mod fmt;
