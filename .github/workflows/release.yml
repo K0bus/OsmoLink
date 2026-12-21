@@ -105,6 +105,10 @@ jobs:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.artifact }}
 
+  # Build reproductible (F-Droid recompile et compare) : mêmes versions de
+  # Flutter, Rust et NDK que packaging/fdroid/dev.osmolink.app.yml, même chemin
+  # (/home/runner/work/OsmoLink/OsmoLink), cache Dart dans le dépôt, une
+  # commande par architecture. Changer l'un d'eux ici = le changer là-bas.
   android:
     name: APK
     needs: prepare
@@ -112,9 +116,13 @@ jobs:
     defaults:
       run:
         working-directory: android
+    env:
+      PUB_CACHE: ${{ github.workspace }}/android/.pub-cache
     steps:
       - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Chemin attendu par F-Droid
+        run: test "$GITHUB_WORKSPACE" = /home/runner/work/OsmoLink/OsmoLink
+      - uses: dtolnay/rust-toolchain@1.100.1
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
       - uses: actions/setup-java@v6
@@ -138,19 +146,25 @@ jobs:
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$RUNNER_TEMP/release.jks" "$KEY_PASSWORD" "${KEY_ALIAS:-osmolink}" "$KEY_PASSWORD" > android/key.properties
-      # Un APK par architecture (plus léger) et un APK universel. Le Rust compilé
-      # pour le premier build sert au second.
-      - run: flutter build apk --release --split-per-abi
-      - run: flutter build apk --release
-      - name: Renommer
+      - run: flutter pub get --enforce-lockfile
+      # Un APK par architecture, construit exactement comme F-Droid, puis l'APK
+      # universel (le Rust déjà compilé est réutilisé).
+      - name: APK par architecture
         env:
           V: ${{ needs.prepare.outputs.version }}
         run: |
           out=build/app/outputs/flutter-apk
-          mv "$out/app-release.apk" "osmolink-$V.apk"
-          for abi in armeabi-v7a arm64-v8a x86_64; do
+          for pair in armeabi-v7a:android-arm arm64-v8a:android-arm64 x86_64:android-x64; do
+            abi=${pair%%:*}
+            flutter build apk --release --split-per-abi --target-platform=${pair#*:}
             mv "$out/app-$abi-release.apk" "osmolink-$V-$abi.apk"
           done
+      - name: APK universel
+        env:
+          V: ${{ needs.prepare.outputs.version }}
+        run: |
+          flutter build apk --release
+          mv build/app/outputs/flutter-apk/app-release.apk "osmolink-$V.apk"
       - name: Effacer la clé
         if: always()
         run: rm -f android/key.properties "$RUNNER_TEMP/release.jks"

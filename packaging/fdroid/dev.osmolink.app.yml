@@ -17,12 +17,15 @@ Repo: https://github.com/K0bus/OsmoLink.git
 Builds:
   - versionName: 0.1.0
     versionCode: 1001
-    commit: COMMIT
+    commit: d402949da9f9e17a34c6f4239c86956e94c74e68
     subdir: android
     sudo:
       - apt-get update
       - apt-get install -y rustup gcc libc-dev
+      - mkdir -p /home/runner/work/OsmoLink
+      - chown -R vagrant /home/runner
     output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+    binary: https://github.com/K0bus/OsmoLink/releases/download/v%v/osmolink-%v-armeabi-v7a.apk
     srclibs:
       - flutter@stable
     rm:
@@ -35,24 +38,35 @@ Builds:
       - rustup default 1.100.1
       - rustup target add armv7-linux-androideabi
       - git -C $$flutter$$ checkout -f 3.50.3
-      - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter config --no-analytics
+      - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter pub get --enforce-lockfile
     scandelete:
       - android/.pub-cache
     build:
+      - export repo=/home/runner/work/OsmoLink/OsmoLink
+      - cd ../..
+      - mv dev.osmolink.app $repo
+      - pushd $repo/android
+      - export CARGO_HOME=/home/runner/.cargo
       - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
       - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm
+      - popd
+      - mv $repo dev.osmolink.app
     ndk: r28c
 
   - versionName: 0.1.0
     versionCode: 1002
-    commit: COMMIT
+    commit: d402949da9f9e17a34c6f4239c86956e94c74e68
     subdir: android
     sudo:
       - apt-get update
       - apt-get install -y rustup gcc libc-dev
+      - mkdir -p /home/runner/work/OsmoLink
+      - chown -R vagrant /home/runner
     output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    binary: https://github.com/K0bus/OsmoLink/releases/download/v%v/osmolink-%v-arm64-v8a.apk
     srclibs:
       - flutter@stable
     rm:
@@ -65,24 +79,35 @@ Builds:
       - rustup default 1.100.1
       - rustup target add aarch64-linux-android
       - git -C $$flutter$$ checkout -f 3.50.3
-      - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter config --no-analytics
+      - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter pub get --enforce-lockfile
     scandelete:
       - android/.pub-cache
     build:
+      - export repo=/home/runner/work/OsmoLink/OsmoLink
+      - cd ../..
+      - mv dev.osmolink.app $repo
+      - pushd $repo/android
+      - export CARGO_HOME=/home/runner/.cargo
       - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
       - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-arm64
+      - popd
+      - mv $repo dev.osmolink.app
     ndk: r28c
 
   - versionName: 0.1.0
     versionCode: 1003
-    commit: COMMIT
+    commit: d402949da9f9e17a34c6f4239c86956e94c74e68
     subdir: android
     sudo:
       - apt-get update
       - apt-get install -y rustup gcc libc-dev
+      - mkdir -p /home/runner/work/OsmoLink
+      - chown -R vagrant /home/runner
     output: build/app/outputs/flutter-apk/app-x86_64-release.apk
+    binary: https://github.com/K0bus/OsmoLink/releases/download/v%v/osmolink-%v-x86_64.apk
     srclibs:
       - flutter@stable
     rm:
@@ -95,15 +120,25 @@ Builds:
       - rustup default 1.100.1
       - rustup target add x86_64-linux-android
       - git -C $$flutter$$ checkout -f 3.50.3
-      - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter config --no-analytics
+      - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter pub get --enforce-lockfile
     scandelete:
       - android/.pub-cache
     build:
+      - export repo=/home/runner/work/OsmoLink/OsmoLink
+      - cd ../..
+      - mv dev.osmolink.app $repo
+      - pushd $repo/android
+      - export CARGO_HOME=/home/runner/.cargo
       - export PUB_CACHE=$(pwd)/.pub-cache
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
       - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform=android-x64
+      - popd
+      - mv $repo dev.osmolink.app
     ndk: r28c
+
+AllowedAPKSigningKeys: 070a8ba6657e4e786bda7b1a76340fd5ff121a26ff58e8b7b273b7d5337734c0
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[\d.]+$
