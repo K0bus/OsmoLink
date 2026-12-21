@@ -187,6 +187,11 @@ impl App {
                 post(move |s| {
                     let p = s.phone();
                     p.set_connected(true);
+                    // Le téléphone passe : inutile d'alerter sur un pare-feu
+                    // dont on n'a pas pu lire les règles.
+                    if p.get_firewall() == 2 {
+                        p.set_firewall(0);
+                    }
                     p.set_name(name.into());
                     sync_tray(s);
                 });
@@ -850,14 +855,16 @@ impl App {
             ui::with(|s| s.phone().set_firewall(3));
             std::thread::spawn(|| {
                 let r = crate::platform::firewall::open();
-                let state = crate::platform::firewall::check();
+                // Après un ajout réussi, on croit la règle : relire les ports
+                // peut exiger un mot de passe (état « inconnu »).
+                let state = match r {
+                    Ok(()) => crate::platform::firewall::State::Open,
+                    Err(_) => crate::platform::firewall::check(),
+                };
                 post(move |s| {
                     s.phone().set_firewall(firewall_code(state));
                     match r {
-                        Ok(()) if state == crate::platform::firewall::State::Open => {
-                            s.toast(tr("OsmoLink is now allowed by the firewall"))
-                        }
-                        Ok(()) => {}
+                        Ok(()) => s.toast(tr("OsmoLink is now allowed by the firewall")),
                         Err(e) => s.toast(trf("Firewall not changed: {}", e)),
                     }
                 });

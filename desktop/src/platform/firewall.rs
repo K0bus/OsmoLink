@@ -36,7 +36,10 @@ fn ok(cmd: &str, args: &[&str]) -> bool {
 
 #[cfg(target_os = "linux")]
 fn firewalld_zones() -> Option<Vec<String>> {
-    if !ok("firewall-cmd", &["--state"]) {
+    // Pas `firewall-cmd --state` : firewalld exige le droit `config` (donc
+    // le mot de passe administrateur) pour toute méthode qui n'en déclare
+    // pas d'autre, et c'est le cas de la lecture de son état.
+    if !ok("systemctl", &["is-active", "--quiet", "firewalld"]) {
         return None;
     }
     let out = run("firewall-cmd", &["--get-active-zones"])?;
@@ -54,6 +57,21 @@ fn firewalld_zones() -> Option<Vec<String>> {
     Some(zones)
 }
 
+/// Vrai si polkit accorde l'action à ce processus sans demander de mot de
+/// passe. `pkcheck` sans `--allow-user-interaction` n'affiche jamais rien.
+#[cfg(target_os = "linux")]
+fn polkit_allows(action: &str) -> bool {
+    ok(
+        "pkcheck",
+        &[
+            "--action-id",
+            action,
+            "--process",
+            &std::process::id().to_string(),
+        ],
+    )
+}
+
 #[cfg(target_os = "linux")]
 fn ufw_active() -> bool {
     ok("systemctl", &["is-active", "--quiet", "ufw"])
@@ -62,18 +80,22 @@ fn ufw_active() -> bool {
 pub fn check() -> State {
     #[cfg(target_os = "linux")]
     {
-        if let Some(zones) = firewalld_zones() {
-            // On lit la configuration permanente : firewalld la donne sans
-            // droits, alors que la lecture des règles actives exige souvent
-            // le mot de passe administrateur (politique polkit « server »
-            // de Fedora et dérivées). `open()` écrit les deux.
+        if ok("systemctl", &["is-active", "--quiet", "firewalld"]) {
+            // Lire les ports ouverts exige l'action polkit `config.info` :
+            // libre avec la politique « desktop » de firewalld, mais soumise
+            // au mot de passe avec la politique « server » (Fedora, Nobara…).
+            // On demande d'abord à polkit, sans interaction, si la lecture
+            // passera sans mot de passe ; sinon on ne lit rien.
+            if !polkit_allows("org.fedoraproject.FirewallD1.config.info") {
+                return State::Unknown;
+            }
+            let Some(zones) = firewalld_zones() else {
+                return State::Unknown;
+            };
             let port = format!("--query-port={TCP_PORT}/tcp");
-            let open = zones.iter().all(|z| {
-                ok(
-                    "firewall-cmd",
-                    &["--permanent", &format!("--zone={z}"), &port],
-                )
-            });
+            let open = zones
+                .iter()
+                .all(|z| ok("firewall-cmd", &[&format!("--zone={z}"), &port]));
             return if open { State::Open } else { State::Blocked };
         }
         if ufw_active() {

@@ -16,8 +16,10 @@ sert de note de publication sur GitHub.
 ### Corrigé
 
 - Bureau (Linux, firewalld) : la vérification du pare-feu au démarrage ne
-  demande plus le mot de passe administrateur, même quand le port est déjà
-  ouvert ; il n'est demandé qu'au clic sur « Autoriser ».
+  demande plus le mot de passe administrateur. Quand le système ne permet pas
+  de lire les règles sans mot de passe, OsmoLink ne les lit pas et le
+  propose seulement au clic sur « Autoriser » ; l'alerte disparaît dès que le
+  téléphone se connecte.
 
 ## [0.1.0] - 2026-12-21
 

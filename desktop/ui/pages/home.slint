@@ -291,7 +291,8 @@ export component SearchingPage inherits Page {
         spacing: Tokens.space-lg;
         HorizontalLayout {
             alignment: center;
-            FirewallNotice { width: 720px; state: Phone.firewall; allow => { Phone.open-firewall(); } }
+            // Pendant la recherche, on n'alerte que sur un blocage certain.
+            FirewallNotice { width: 720px; state: Phone.firewall == 2 ? 0 : Phone.firewall; allow => { Phone.open-firewall(); } }
         }
         HorizontalLayout {
             alignment: center;
