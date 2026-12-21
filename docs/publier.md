@@ -50,12 +50,21 @@ les secrets du dépôt (Settings → Secrets and variables → Actions) :
 | `ANDROID_KEY_PASSWORD` | mot de passe du keystore et de la clé |
 | `ANDROID_KEY_ALIAS` | alias de la clé (par défaut `osmolink`) |
 
-Créer la clé une seule fois, et la sauvegarder hors du dépôt (la perdre empêche
-toute mise à jour de l'app chez les utilisateurs) :
+Créer la clé une seule fois, puis l'envoyer dans ces secrets :
 
 ```bash
-keytool -genkeypair -v -keystore release.jks -alias osmolink -keyalg RSA -keysize 4096 -validity 10000
+scripts/android-signing-key.sh
 ```
+
+Le script demande un mot de passe (jamais affiché), crée
+`~/.osmolink-signing/release.jks` sans jamais écraser une clé existante, affiche
+son empreinte SHA-256 et remplit les trois secrets avec `gh`. Pour renvoyer les
+secrets d'une clé existante (nouveau dépôt, mot de passe changé côté GitHub) :
+`scripts/android-signing-key.sh --secrets`.
+
+**Sauvegarde le fichier `.jks` et son mot de passe hors du PC** (gestionnaire de
+mots de passe, clé USB) : les perdre empêche toute mise à jour de l'app chez les
+utilisateurs.
 
 Sans ces secrets, le workflow publie un APK signé avec une clé de debug
 (installable, mais impossible à mettre à jour avec un APK signé plus tard).
