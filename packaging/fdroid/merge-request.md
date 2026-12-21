@@ -24,7 +24,7 @@ over Wi-Fi or Bluetooth, with no account, no server and no cloud:
 
 Pairing is done with a QR code or a short code; every link uses mutual TLS 1.3
 with pinned Ed25519 keys. The desktop app is in the same repository (Rust +
-Slint). Screenshots are in `fastlane/metadata/android/fr-FR/images/phoneScreenshots`.
+Slint). Screenshots are in `fastlane/metadata/android/en-US/images/phoneScreenshots` (and `fr-FR`).
 
 ### Please elaborate why you wrote this app. Please highlight the unique functions it provides over other similar apps in F-Droid.
 
@@ -50,7 +50,7 @@ No ads, no tracking, no proprietary dependency (no Google Play Services).
 * [ ] The app complies with the [inclusion policy](https://f-droid.org/docs/Inclusion_Policy). **We require the app the be actively maintained for at least 6 month in public.** If the exceptions apply here, please declare that.
   <!-- Dépôt public depuis le 2026-12-21 : voir la discussion avec le mainteneur avant d'envoyer. -->
 * [x] The original app author has been notified (and does not oppose the inclusion). I am the author.
-* [x] The upstream app source code repo contains the app metadata in a Fastlane folder structure, with `en-US` and `fr-FR` (title, summary, description, icon, changelog; screenshots in `fr-FR`).
+* [x] The upstream app source code repo contains the app metadata in a Fastlane folder structure, with `en-US` and `fr-FR` (title, summary, description, icon, changelog, screenshots).
 
 ### Docs
 
@@ -79,8 +79,7 @@ No ads, no tracking, no proprietary dependency (no Google Play Services).
 * [x] External repos are added as git submodules instead of srclibs (none besides Flutter).
 * [ ] Enable [Reproducible Builds](https://f-droid.org/docs/Reproducible_Builds).
   <!-- Décision du mainteneur à prendre avant d'envoyer. -->
-* [ ] Setup abi split if the APK is large and the splitted ones can be much smaller.
-  <!-- APK universel de 78 Mo : découpage par ABI prévu. -->
+* [x] Setup abi split if the APK is large and the splitted ones can be much smaller (78 MB universal → 22–30 MB per ABI; versionCode = 10 × pubspec code + ABI).
 * [x] Only the latest versions should be kept in the metadata before it's merged.
 * [x] Don't add any disabled versions in the metadata.
 * [x] The `commit` field should be the full hash.

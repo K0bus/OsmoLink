@@ -138,15 +138,26 @@ jobs:
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$RUNNER_TEMP/release.jks" "$KEY_PASSWORD" "${KEY_ALIAS:-osmolink}" "$KEY_PASSWORD" > android/key.properties
+      # Un APK par architecture (plus léger) et un APK universel. Le Rust compilé
+      # pour le premier build sert au second.
+      - run: flutter build apk --release --split-per-abi
       - run: flutter build apk --release
-      - run: mv build/app/outputs/flutter-apk/app-release.apk osmolink-${{ needs.prepare.outputs.version }}.apk
+      - name: Renommer
+        env:
+          V: ${{ needs.prepare.outputs.version }}
+        run: |
+          out=build/app/outputs/flutter-apk
+          mv "$out/app-release.apk" "osmolink-$V.apk"
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            mv "$out/app-$abi-release.apk" "osmolink-$V-$abi.apk"
+          done
       - name: Effacer la clé
         if: always()
         run: rm -f android/key.properties "$RUNNER_TEMP/release.jks"
       - uses: actions/upload-artifact@v7
         with:
           name: apk
-          path: android/osmolink-${{ needs.prepare.outputs.version }}.apk
+          path: android/osmolink-*.apk
 
   release:
     name: Version GitHub (brouillon)

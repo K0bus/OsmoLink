@@ -18,7 +18,7 @@
   "sendFiles": "Send files",
   "clipboardSent": "Clipboard sent",
   "clipboardEmpty": "The clipboard is empty",
-  "shareHint": "Tip: in any app, “Share” → OsmoLink sends a link, text or file to your PC.",
+  "shareHint": "Tip: in any app, tap “Share” then OsmoLink to send a link, text or file to your PC.",
   "permissionsMissingTitle": "A few permissions are missing",
   "permissionsMissingBody": "Without them, some features stay off.",
   "review": "Review",

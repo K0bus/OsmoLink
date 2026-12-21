@@ -70,7 +70,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'Tip: in any app, “Share” → OsmoLink sends a link, text or file to your PC.';
+      'Tip: in any app, tap “Share” then OsmoLink to send a link, text or file to your PC.';
 
   @override
   String get permissionsMissingTitle => 'A few permissions are missing';
