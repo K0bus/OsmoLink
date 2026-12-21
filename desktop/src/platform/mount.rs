@@ -10,6 +10,7 @@ pub struct Mounted {
     pub location: String,
     /// Chemin local du point de montage, s'il y en a un.
     pub path: Option<PathBuf>,
+    #[cfg_attr(target_os = "macos", allow(dead_code))]
     url: String,
 }
 

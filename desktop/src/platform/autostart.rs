@@ -6,6 +6,7 @@
 
 use std::path::PathBuf;
 
+#[cfg_attr(windows, allow(dead_code))]
 const ID: &str = "dev.osmolink.OsmoLink";
 
 /// Commande de lancement : l'AppImage si on en vient, sinon l'exécutable.
