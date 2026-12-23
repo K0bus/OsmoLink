@@ -9,6 +9,9 @@ sert de note de publication sur GitHub.
 
 ### Modifié
 
+- Android : un APK par architecture (22 à 30 Mo au lieu de 78 Mo) en plus de
+  l'APK universel ; les numéros de version Android deviennent versionCode × 10
+  + architecture.
 - Bureau : au démarrage, si un téléphone est déjà appairé, OsmoLink l'attend
   quelques secondes (« Recherche de … ») avant d'afficher le code
   d'appairage.

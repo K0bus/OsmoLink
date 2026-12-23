@@ -206,7 +206,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareHint.
   ///
   /// In fr, this message translates to:
-  /// **'Astuce : dans n\'importe quelle appli, « Partager » → OsmoLink envoie un lien, un texte ou un fichier à ton PC.'**
+  /// **'Astuce : dans n\'importe quelle appli, touche « Partager » puis OsmoLink pour envoyer un lien, un texte ou un fichier à ton PC.'**
   String get shareHint;
 
   /// No description provided for @permissionsMissingTitle.

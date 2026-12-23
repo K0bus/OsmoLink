@@ -88,7 +88,11 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Radii.md),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          // Part du style de bouton du thème : un TextStyle nu perdrait la
+          // police (repli du système, carrés dans les captures de test).
+          textStyle: base.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

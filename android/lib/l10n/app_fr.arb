@@ -25,7 +25,7 @@
   "sendFiles": "Envoyer des fichiers",
   "clipboardSent": "Presse-papiers envoyé",
   "clipboardEmpty": "Le presse-papiers est vide",
-  "shareHint": "Astuce : dans n'importe quelle appli, « Partager » → OsmoLink envoie un lien, un texte ou un fichier à ton PC.",
+  "shareHint": "Astuce : dans n'importe quelle appli, touche « Partager » puis OsmoLink pour envoyer un lien, un texte ou un fichier à ton PC.",
   "permissionsMissingTitle": "Quelques autorisations manquent",
   "permissionsMissingBody": "Sans elles, certaines fonctions restent éteintes.",
   "review": "Voir",
