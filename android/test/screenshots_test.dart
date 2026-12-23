@@ -2,7 +2,8 @@
 //
 //   flutter test --update-goldens --dart-define=SCREENSHOTS=true test/screenshots_test.dart
 //
-// Les images vont dans test/screenshots/ (documentation, fiche F-Droid).
+// Les images vont dans test/screenshots/ (français) et test/screenshots/en/
+// (anglais) : documentation et fiche F-Droid (fastlane/).
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -116,6 +117,7 @@ Future<void> _shot(
   Widget home,
   LinkState state,
   ThemeMode mode,
+  Locale locale,
 ) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3;
@@ -126,7 +128,7 @@ Future<void> _shot(
       overrides: [linkProvider.overrideWith(() => _FakeLink(state))],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        locale: const Locale('fr'),
+        locale: locale,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: mode,
@@ -143,7 +145,11 @@ Future<void> _shot(
   }
   await expectLater(
     find.byType(MaterialApp),
-    matchesGoldenFile('screenshots/$name.png'),
+    matchesGoldenFile(
+      locale.languageCode == 'fr'
+          ? 'screenshots/$name.png'
+          : 'screenshots/${locale.languageCode}/$name.png',
+    ),
   );
 }
 
@@ -152,31 +158,36 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'onboarded': true}));
 
   testWidgets('captures', skip: !_enabled, (tester) async {
-    for (final (mode, suffix) in [
-      (ThemeMode.dark, 'sombre'),
-      (ThemeMode.light, 'clair'),
-    ]) {
-      await _shot(
-        tester,
-        'accueil-$suffix',
-        const ShellScreen(),
-        _connected,
-        mode,
-      );
-      await _shot(
-        tester,
-        'appairage-$suffix',
-        const PairingScreen(),
-        _pairing,
-        mode,
-      );
-      await _shot(
-        tester,
-        'bienvenue-$suffix',
-        const OnboardingScreen(),
-        _connected,
-        mode,
-      );
+    for (final locale in const [Locale('fr'), Locale('en')]) {
+      for (final (mode, suffix) in [
+        (ThemeMode.dark, 'sombre'),
+        (ThemeMode.light, 'clair'),
+      ]) {
+        await _shot(
+          tester,
+          'accueil-$suffix',
+          const ShellScreen(),
+          _connected,
+          mode,
+          locale,
+        );
+        await _shot(
+          tester,
+          'appairage-$suffix',
+          const PairingScreen(),
+          _pairing,
+          mode,
+          locale,
+        );
+        await _shot(
+          tester,
+          'bienvenue-$suffix',
+          const OnboardingScreen(),
+          _connected,
+          mode,
+          locale,
+        );
+      }
     }
   });
 }

@@ -93,7 +93,24 @@ Le `.deb` se construit aussi à la main : `cargo build --release -p
 osmolink-desktop && cargo deb -p osmolink-desktop --no-build` (il faut
 `cargo install cargo-deb` et `dpkg-dev` pour calculer les dépendances).
 
-F-Droid compile et signe l'app lui-même à partir de l'étiquette. La recette est
-`packaging/fdroid/dev.osmolink.app.yml`, à proposer une fois à
-[fdroiddata](https://gitlab.com/fdroid/fdroiddata) ; ensuite F-Droid suit les
-nouvelles étiquettes tout seul.
+## F-Droid
+
+F-Droid compile l'app lui-même à partir de l'étiquette : trois APK, un par
+architecture (versionCode = code du pubspec × 10 + 1, 2 ou 3). Une fois l'app
+acceptée, il suit les nouvelles étiquettes `vX.Y.Z` tout seul.
+
+**Première demande** (pas avant 6 mois de développement public, soit vers
+juin 2027, exigence de F-Droid) :
+
+1. Dans `packaging/fdroid/dev.osmolink.app.yml`, mettre dans les trois builds
+   `versionName`, `versionCode` (× 10 + 1/2/3) et `commit` (hash complet) de la
+   dernière version, puis `CurrentVersion` et `CurrentVersionCode` (le plus grand).
+2. Créer un compte sur GitLab, forker
+   [fdroiddata](https://gitlab.com/fdroid/fdroiddata) (fork public), y copier la
+   recette en `metadata/dev.osmolink.app.yml` sur une nouvelle branche.
+3. Vérifier avec les outils F-Droid (`pip install fdroidserver`) depuis le fork :
+   `fdroid lint dev.osmolink.app` et `fdroid rewritemeta dev.osmolink.app`
+   (ne doit rien changer).
+4. Ouvrir la merge request « New app: OsmoLink » avec le texte de
+   `packaging/fdroid/merge-request.md`, puis suivre la CI de fdroiddata et les
+   questions des relecteurs.

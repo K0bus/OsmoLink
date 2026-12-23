@@ -123,7 +123,9 @@ Design : modifier `design/tokens.json` puis `python3 design/generate.py`.
 Les fichiers sont sur la page des [versions](https://github.com/K0bus/OsmoLink/releases)
 (vérifiables avec `SHA256SUMS.txt`).
 
-- **Android** : `osmolink-X.Y.Z.apk`, puis F-Droid dès que l'app y est acceptée.
+- **Android** : `osmolink-X.Y.Z-arm64-v8a.apk` pour presque tous les téléphones
+  récents (`armeabi-v7a` pour les anciens, `osmolink-X.Y.Z.apk` universel si
+  tu ne sais pas), puis F-Droid dès que l'app y est acceptée.
 - **Linux, Debian / Ubuntu / Mint (x86_64)** : dépôt apt signé. OsmoLink se met
   à jour avec le reste du système (`sudo apt upgrade`).
 

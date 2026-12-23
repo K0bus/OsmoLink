@@ -15,6 +15,12 @@ sert de note de publication sur GitHub.
   OsmoLink à jour depuis la dernière version GitHub (somme SHA-256 vérifiée).
   Elle ne tourne que sur demande : aucune requête automatique.
 
+### Modifié
+
+- Android : un APK par architecture (22 à 30 Mo au lieu de 78 Mo) en plus de
+  l'APK universel ; les numéros de version Android deviennent versionCode × 10
+  + architecture.
+
 ## [0.1.0] - 2026-12-21
 
 Première version publique.
