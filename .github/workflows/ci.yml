@@ -23,6 +23,7 @@ jobs:
   coherence:
     name: Versions et fichiers générés
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - name: Même version partout
@@ -46,6 +47,9 @@ jobs:
   rust:
     name: Cœur et bureau (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    # Un build bloqué échoue au bout de 30 min (6 h par défaut). Ne couvre pas
+    # l'attente d'un runner : GitHub l'annule lui-même au bout d'un moment.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -69,6 +73,7 @@ jobs:
   android:
     name: Application Android
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: android
