@@ -12,6 +12,17 @@ sert de note de publication sur GitHub.
 - Android : un APK par architecture (22 à 30 Mo au lieu de 78 Mo) en plus de
   l'APK universel ; les numéros de version Android deviennent versionCode × 10
   + architecture.
+- Bureau : au démarrage, si un téléphone est déjà appairé, OsmoLink l'attend
+  quelques secondes (« Recherche de … ») avant d'afficher le code
+  d'appairage.
+
+### Corrigé
+
+- Bureau (Linux, firewalld) : la vérification du pare-feu au démarrage ne
+  demande plus le mot de passe administrateur. Quand le système ne permet pas
+  de lire les règles sans mot de passe, OsmoLink ne les lit pas et le
+  propose seulement au clic sur « Autoriser » ; l'alerte disparaît dès que le
+  téléphone se connecte.
 
 ## [0.1.0] - 2026-12-21
 
