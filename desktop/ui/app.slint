@@ -3,7 +3,7 @@
 import { Tokens } from "tokens.slint";
 import { Phone, NotificationItem, ThreadItem, MessageItem, CallItem, ContactItem, NowPlaying, PairedItem, TransferItem } from "state.slint";
 import { Aurora, GlassCard, Icon, Label, SectionTitle, NavItem } from "components.slint";
-import { HomePage, PairingPage } from "pages/home.slint";
+import { HomePage, PairingPage, SearchingPage } from "pages/home.slint";
 import { MessagesPage } from "pages/messages.slint";
 import { CallsPage } from "pages/calls.slint";
 import { NotificationsPage } from "pages/notifications.slint";
@@ -236,7 +236,8 @@ export component AppWindow inherits Window {
             Rectangle {
                 horizontal-stretch: 1;
                 // Sans téléphone connecté, seuls l'appairage et les réglages ont du sens.
-                PairingPage { shown: !Phone.connected && root.page != 7; }
+                SearchingPage { shown: !Phone.connected && Phone.searching && root.page != 7; }
+                PairingPage { shown: !Phone.connected && !Phone.searching && root.page != 7; }
                 HomePage { shown: Phone.connected && root.page == 0; go(p) => { root.page = p; } }
                 MessagesPage { shown: Phone.connected && root.page == 1; }
                 CallsPage { shown: Phone.connected && root.page == 2; }

@@ -110,6 +110,10 @@ export global Phone {
     in property <string> pairing-sas;
     in property <string> pairing-name;
     in property <bool> pairing-pending;
+    // Au démarrage, un téléphone déjà appairé a quelques secondes pour se
+    // reconnecter avant qu'on affiche le code d'appairage.
+    in property <bool> searching;
+    in property <string> searching-name;
 
     // Notifications
     in property <[NotificationItem]> notifications;

@@ -18,7 +18,9 @@ Bluetooth, end-to-end encrypted (mutual TLS 1.3 with pinned keys).
 Download from the [releases page](https://github.com/K0bus/OsmoLink/releases)
 (check them against `SHA256SUMS.txt`):
 
-- **Android**: `osmolink-X.Y.Z.apk` (F-Droid coming).
+- **Android**: `osmolink-X.Y.Z-arm64-v8a.apk` for nearly all recent phones
+  (`armeabi-v7a` for older ones, universal `osmolink-X.Y.Z.apk` if unsure);
+  F-Droid coming.
 - **Linux**: `osmolink-linux-x86_64.tar.gz`, extract and run `./install.sh`.
 - **Windows**: `osmolink-windows-x86_64.zip` (not code-signed yet: SmartScreen
   asks “More info → Run anyway”).

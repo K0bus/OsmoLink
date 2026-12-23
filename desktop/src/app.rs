@@ -205,6 +205,11 @@ impl App {
                 post(move |s| {
                     let p = s.phone();
                     p.set_connected(true);
+                    // Le téléphone passe : inutile d'alerter sur un pare-feu
+                    // dont on n'a pas pu lire les règles.
+                    if p.get_firewall() == 2 {
+                        p.set_firewall(0);
+                    }
                     p.set_name(name.into());
                     sync_tray(s);
                 });
@@ -876,18 +881,35 @@ impl App {
         self.refresh_call_audio();
         Self::check_firewall();
 
+        // Un téléphone déjà appairé se reconnecte en général en quelques
+        // secondes : on l'attend avant de montrer le code d'appairage.
+        let known = self
+            .engine
+            .paired()
+            .into_iter()
+            .find(|d| matches!(d.kind, DeviceKind::Phone | DeviceKind::Tablet));
+        if let Some(d) = known {
+            p.set_searching(true);
+            p.set_searching_name(d.name.into());
+            slint::Timer::single_shot(SEARCH_DELAY, || {
+                ui::with(|s| s.phone().set_searching(false));
+            });
+        }
+
         p.on_open_firewall(|| {
             ui::with(|s| s.phone().set_firewall(3));
             std::thread::spawn(|| {
                 let r = crate::platform::firewall::open();
-                let state = crate::platform::firewall::check();
+                // Après un ajout réussi, on croit la règle : relire les ports
+                // peut exiger un mot de passe (état « inconnu »).
+                let state = match r {
+                    Ok(()) => crate::platform::firewall::State::Open,
+                    Err(_) => crate::platform::firewall::check(),
+                };
                 post(move |s| {
                     s.phone().set_firewall(firewall_code(state));
                     match r {
-                        Ok(()) if state == crate::platform::firewall::State::Open => {
-                            s.toast(tr("OsmoLink is now allowed by the firewall"))
-                        }
-                        Ok(()) => {}
+                        Ok(()) => s.toast(tr("OsmoLink is now allowed by the firewall")),
                         Err(e) => s.toast(trf("Firewall not changed: {}", e)),
                     }
                 });
@@ -1793,6 +1815,9 @@ pub fn sync_tray(s: &UiState) {
         t.set_battery(p.get_battery_level());
     }
 }
+
+/// Temps laissé à un téléphone appairé pour se reconnecter au démarrage.
+const SEARCH_DELAY: std::time::Duration = std::time::Duration::from_secs(8);
 
 fn firewall_code(state: crate::platform::firewall::State) -> i32 {
     use crate::platform::firewall::State;

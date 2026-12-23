@@ -15,8 +15,22 @@ sert de note de publication sur GitHub.
   Le réglage « Utiliser les notifications du système » revient à celles du
   bureau ; un bouton « Essayer » en montre une.
 
+### Modifié
+
+- Android : un APK par architecture (22 à 30 Mo au lieu de 78 Mo) en plus de
+  l'APK universel ; les numéros de version Android deviennent versionCode × 10
+  + architecture.
+- Bureau : au démarrage, si un téléphone est déjà appairé, OsmoLink l'attend
+  quelques secondes (« Recherche de … ») avant d'afficher le code
+  d'appairage.
+
 ### Corrigé
 
+- Bureau (Linux, firewalld) : la vérification du pare-feu au démarrage ne
+  demande plus le mot de passe administrateur. Quand le système ne permet pas
+  de lire les règles sans mot de passe, OsmoLink ne les lit pas et le
+  propose seulement au clic sur « Autoriser » ; l'alerte disparaît dès que le
+  téléphone se connecte.
 - Bureau : les notifications du système n'apparaissaient pas dès qu'elles
   portaient une image (icône d'application, photo d'appel), soit presque
   toujours sous Linux.

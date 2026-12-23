@@ -283,6 +283,12 @@ msgstr "En attente d'un téléphone…"
 msgid "{} · key {}"
 msgstr "{} · clé {}"
 
+msgid "Looking for {}…"
+msgstr "Recherche de {}…"
+
+msgid "Make sure the phone is on the same Wi-Fi network as this PC."
+msgstr "Vérifie que le téléphone est sur le même réseau Wi-Fi que ce PC."
+
 msgid "What's playing on your phone"
 msgstr "Ce qui joue sur ton téléphone"
 
