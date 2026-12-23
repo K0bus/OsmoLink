@@ -35,6 +35,10 @@ pub fn tr(en: &str) -> String {
         "Answer" => "Décrocher",
         "Decline" => "Refuser",
         "File received" => "Fichier reçu",
+        "OsmoLink notifications" => "Notifications d'OsmoLink",
+        "Phone notifications, calls and received files appear here." => {
+            "Les notifications du téléphone, les appels et les fichiers reçus s'affichent ici."
+        }
         "Open" => "Ouvrir",
         "Phone battery low" => "Batterie du téléphone faible",
         "Paired with {}" => "Appairé avec {}",

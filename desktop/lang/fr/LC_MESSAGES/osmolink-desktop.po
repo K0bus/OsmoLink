@@ -466,6 +466,15 @@ msgstr "Afficher les notifications du téléphone sur ce PC"
 msgid "They always remain visible in OsmoLink."
 msgstr "Elles restent toujours visibles dans OsmoLink."
 
+msgid "Use the system's notifications"
+msgstr "Utiliser les notifications du système"
+
+msgid "Instead of OsmoLink's own cards in the corner of the screen."
+msgstr "À la place des cartes d'OsmoLink dans le coin de l'écran."
+
+msgid "Try"
+msgstr "Essayer"
+
 msgid "Filter messages from unknown numbers"
 msgstr "Filtrer les messages des numéros inconnus"
 
@@ -516,3 +525,6 @@ msgstr "Clé de ce PC : {}"
 
 msgid "Quit OsmoLink"
 msgstr "Quitter OsmoLink"
+
+msgid "Write a reply…"
+msgstr "Écrire une réponse…"
