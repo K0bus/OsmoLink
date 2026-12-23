@@ -70,7 +70,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareHint =>
-      'Astuce : dans n\'importe quelle appli, « Partager » → OsmoLink envoie un lien, un texte ou un fichier à ton PC.';
+      'Astuce : dans n\'importe quelle appli, touche « Partager » puis OsmoLink pour envoyer un lien, un texte ou un fichier à ton PC.';
 
   @override
   String get permissionsMissingTitle => 'Quelques autorisations manquent';
