@@ -126,9 +126,33 @@ Les fichiers sont sur la page des [versions](https://github.com/K0bus/OsmoLink/r
 - **Android** : `osmolink-X.Y.Z-arm64-v8a.apk` pour presque tous les téléphones
   récents (`armeabi-v7a` pour les anciens, `osmolink-X.Y.Z.apk` universel si
   tu ne sais pas), puis F-Droid dès que l'app y est acceptée.
-- **Linux** : `osmolink-linux-x86_64.tar.gz`, décompresser puis lancer
-  `./install.sh` (`AUTOSTART=1` pour démarrer avec la session, `FIREWALL=1`
-  pour ouvrir le port).
+- **Linux, Debian / Ubuntu / Mint (x86_64)** : dépôt apt signé. OsmoLink se met
+  à jour avec le reste du système (`sudo apt upgrade`).
+
+  ```bash
+  sudo install -d -m 0755 /etc/apt/keyrings
+  sudo curl -fsSL https://k0bus.github.io/OsmoLink/osmolink.gpg -o /etc/apt/keyrings/osmolink.gpg
+  echo "deb [signed-by=/etc/apt/keyrings/osmolink.gpg] https://k0bus.github.io/OsmoLink stable main" \
+    | sudo tee /etc/apt/sources.list.d/osmolink.list
+  sudo apt update && sudo apt install osmolink
+  ```
+
+  Le `.deb` seul est aussi sur la page des versions (`sudo apt install ./osmolink_X.Y.Z_amd64.deb`),
+  sans mise à jour automatique. Avec firewalld, le service est fourni :
+  `sudo firewall-cmd --permanent --add-service=osmolink && sudo firewall-cmd --reload`.
+- **Linux, autres distributions (x86_64)** : `osmolink-linux-x86_64.tar.gz`
+  (`curl` requis pour les mises à jour).
+
+  ```bash
+  tar xzf osmolink-linux-x86_64.tar.gz && cd osmolink-*/
+  AUTOSTART=1 FIREWALL=1 ./install.sh   # les deux options sont facultatives
+  ```
+
+  Installe dans `~/.local` sans droits administrateur (`AUTOSTART=1` : démarrage
+  avec la session ; `FIREWALL=1` : ouvre le port, avec `sudo`). Pour mettre à
+  jour, lance `osmolink-update` (`--check` pour seulement vérifier). Rien ne se
+  met à jour tout seul : la commande interroge GitHub uniquement quand tu la
+  lances, puis vérifie `SHA256SUMS.txt`.
 - **Windows** : `osmolink-windows-x86_64.zip`, puis lancer `osmolink-desktop.exe`.
   Le binaire n'est pas encore signé : SmartScreen demande « Informations
   complémentaires → Exécuter quand même ».

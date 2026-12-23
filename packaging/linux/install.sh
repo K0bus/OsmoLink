@@ -7,15 +7,21 @@ here=$(cd "$(dirname "$0")" && pwd)
 if [ -x "$here/osmolink-desktop" ]; then
   # Archive de version : tout est à plat à côté du script.
   bin="$here/osmolink-desktop" data="$here" icon="$here/app.png"
+  version=$(cat "$here/VERSION")
 else
   root=$(cd "$here/../.." && pwd)
   bin="$root/target/release/osmolink-desktop" data="$here" icon="$root/desktop/ui/icons/app.png"
+  version=$(sed -n '/^\[workspace.package\]/,/^$/s/^version = "\(.*\)"/\1/p' "$root/Cargo.toml")
 fi
 prefix=${PREFIX:-$HOME/.local}
 install -Dm755 "$bin" "$prefix/bin/osmolink-desktop"
 install -Dm644 "$data/dev.osmolink.OsmoLink.desktop" "$prefix/share/applications/dev.osmolink.OsmoLink.desktop"
 install -Dm644 "$data/dev.osmolink.OsmoLink.metainfo.xml" "$prefix/share/metainfo/dev.osmolink.OsmoLink.metainfo.xml"
 install -Dm644 "$icon" "$prefix/share/icons/hicolor/256x256/apps/dev.osmolink.OsmoLink.png"
+# Mise à jour à la demande : « osmolink-update » (voir update.sh).
+install -Dm755 "$data/update.sh" "$prefix/bin/osmolink-update"
+mkdir -p "$prefix/share/osmolink"
+printf '%s\n' "$version" > "$prefix/share/osmolink/VERSION"
 if [ "${AUTOSTART:-0}" = 1 ]; then
   mkdir -p "$HOME/.config/autostart"
   sed 's|^Exec=.*|Exec=osmolink-desktop --hidden|' "$data/dev.osmolink.OsmoLink.desktop" \

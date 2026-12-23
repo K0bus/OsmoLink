@@ -14,6 +14,11 @@ sert de note de publication sur GitHub.
   la bonne page, réponse rapide, décrocher ou refuser un appel, pause au survol.
   Le réglage « Utiliser les notifications du système » revient à celles du
   bureau ; un bouton « Essayer » en montre une.
+- Linux : paquet `.deb` (`osmolink`) joint à chaque version et dépôt apt signé
+  sur GitHub Pages, pour installer et mettre à jour OsmoLink avec `apt`.
+- Linux : la commande `osmolink-update`, installée avec `install.sh`, met
+  OsmoLink à jour depuis la dernière version GitHub (somme SHA-256 vérifiée).
+  Elle ne tourne que sur demande : aucune requête automatique.
 
 ### Modifié
 
