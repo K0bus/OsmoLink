@@ -1,0 +1,280 @@
+// Notifications d'OsmoLink : petites cartes de verre empilées dans un coin de
+// l'écran, dessinées par l'application elle-même (indépendantes de KDE, GNOME
+// ou Windows). La fenêtre, sans cadre et transparente, vit dans un processus
+// auxiliaire (voir `src/popups.rs`).
+
+import { Tokens } from "tokens.slint";
+import { Icon, Avatar, Button, GlassInput } from "components.slint";
+
+export struct PopupAction {
+    id: string,
+    label: string,
+}
+
+export struct PopupItem {
+    id: int,
+    app: string,
+    title: string,
+    body: string,
+    initial: string,
+    icon: image,
+    has-icon: bool,
+    // Appel entrant, batterie faible… : liseré coloré, pas d'expiration.
+    critical: bool,
+    actions: [PopupAction],
+    // Réponse rapide possible (messagerie).
+    can-reply: bool,
+    // En train de disparaître (animation de sortie).
+    leaving: bool,
+}
+
+// Petit bouton rond de la carte (fermer, envoyer).
+component CardButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> tooltip;
+    in property <bool> filled: false;
+    callback clicked;
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    background: filled ? (t.has-hover ? Tokens.accent.brighter(0.08) : Tokens.accent)
+        : t.pressed ? Tokens.glass-strong : t.has-hover ? Tokens.text.with-alpha(0.08) : transparent;
+    animate background { duration: Tokens.motion-fast; }
+    accessible-role: button;
+    accessible-label: tooltip;
+    accessible-action-default => { root.clicked(); }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    Icon { source: root.icon; size: 14px; tint: root.filled ? Tokens.on-accent : Tokens.text-muted; }
+}
+
+component PopupCard inherits Rectangle {
+    in property <PopupItem> item;
+    callback activated();
+    callback action(string);
+    callback reply(string);
+    callback dismiss();
+    callback hover(bool);
+    callback wants-focus();
+
+    property <bool> born: false;
+    property <bool> replying: false;
+    property <bool> shown: born && !item.leaving;
+    init => { born = true; }
+
+    // Le contenu glisse depuis le bord de l'écran ; la carte garde sa place.
+    height: card.preferred-height;
+    accessible-role: groupbox;
+    accessible-label: item.title != "" ? item.title : item.app;
+
+    card := Rectangle {
+        x: root.shown ? 0 : 48px;
+        width: root.width;
+        opacity: root.shown ? 1 : 0;
+        animate x, opacity { duration: Tokens.motion-slow; easing: ease-out-quart; }
+
+        border-radius: Tokens.radius-lg;
+        // Verre presque opaque : il n'y a pas de flou derrière une fenêtre
+        // ordinaire, la carte doit rester lisible sur n'importe quel fond.
+        background: Tokens.background.with-alpha(Tokens.dark ? 0.9 : 0.86);
+        border-width: 1px;
+        border-color: item.critical ? Tokens.accent.with-alpha(0.55) : Tokens.glass-border;
+        drop-shadow-blur: 18px;
+        drop-shadow-offset-y: 6px;
+        drop-shadow-color: Tokens.dark ? #00000080 : #0F172A33;
+
+        // Couche de verre et halo d'aurore, comme le fond de la fenêtre principale.
+        Rectangle {
+            border-radius: parent.border-radius;
+            clip: true;
+            background: Tokens.glass-strong;
+            Rectangle {
+                x: -parent.width * 0.25;
+                y: -parent.height * 0.9;
+                width: parent.width * 0.9;
+                height: self.width;
+                background: @radial-gradient(circle, (item.critical ? Tokens.accent : Tokens.aurora-1).with-alpha(Tokens.dark ? 0.35 : 0.45) 0%, Tokens.aurora-1.with-alpha(0) 70%);
+            }
+            Rectangle {
+                x: parent.width * 0.55;
+                y: parent.height * 0.1;
+                width: parent.width * 0.7;
+                height: self.width;
+                background: @radial-gradient(circle, Tokens.aurora-2.with-alpha(Tokens.dark ? 0.22 : 0.35) 0%, Tokens.aurora-2.with-alpha(0) 70%);
+            }
+            // Reflet sur l'arête supérieure.
+            Rectangle {
+                x: Tokens.radius-lg;
+                y: 0;
+                width: parent.width - 2 * Tokens.radius-lg;
+                height: 1px;
+                background: @linear-gradient(90deg, Tokens.glass-highlight.with-alpha(0) 0%, Tokens.glass-highlight 50%, Tokens.glass-highlight.with-alpha(0) 100%);
+            }
+        }
+
+        // Clic sur la carte : ouvre la page concernée dans OsmoLink.
+        touch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.activated(); }
+            changed has-hover => { root.hover(self.has-hover); }
+        }
+
+        VerticalLayout {
+            padding: Tokens.space-lg;
+            padding-top: Tokens.space-md;
+            spacing: Tokens.space-sm;
+
+            // En-tête : marque OsmoLink, application d'origine, fermeture.
+            HorizontalLayout {
+                spacing: Tokens.space-sm;
+                height: 28px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 18px;
+                        height: 18px;
+                        border-radius: 6px;
+                        background: @linear-gradient(135deg, Tokens.accent 0%, Tokens.aurora-2 100%);
+                        Icon { source: @image-url("icons/link.svg"); tint: white; size: 11px; }
+                    }
+                }
+                Text {
+                    text: item.app;
+                    color: Tokens.text-muted;
+                    font-size: Tokens.font-caption;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+                CardButton {
+                    icon: @image-url("icons/close.svg");
+                    tooltip: @tr("Close");
+                    opacity: touch.has-hover || root.item.critical ? 1 : 0.55;
+                    clicked => { root.dismiss(); }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: Tokens.space-md;
+                VerticalLayout {
+                    alignment: start;
+                    Avatar {
+                        size: 40px;
+                        initial: root.item.initial;
+                        photo: root.item.icon;
+                        has-photo: root.item.has-icon;
+                    }
+                }
+                VerticalLayout {
+                    spacing: 2px;
+                    alignment: center;
+                    if root.item.title != "": Text {
+                        text: root.item.title;
+                        color: Tokens.text;
+                        font-size: Tokens.font-body;
+                        font-weight: 700;
+                        overflow: elide;
+                    }
+                    if root.item.body != "": Text {
+                        text: root.item.body;
+                        color: root.item.title != "" ? Tokens.text-muted : Tokens.text;
+                        font-size: Tokens.font-body;
+                        wrap: word-wrap;
+                        overflow: elide;
+                        max-height: 3 * 19px;
+                    }
+                }
+            }
+
+            // Actions (décrocher, ouvrir…) et réponse rapide.
+            if !root.replying && (root.item.actions.length > 0 || root.item.can-reply): HorizontalLayout {
+                spacing: Tokens.space-sm;
+                padding-top: Tokens.space-xs;
+                alignment: end;
+                if root.item.can-reply: Button {
+                    text: @tr("Reply");
+                    icon: @image-url("icons/reply.svg");
+                    has-icon: true;
+                    height: 34px;
+                    clicked => {
+                        root.replying = true;
+                        root.wants-focus();
+                    }
+                }
+                for a[i] in root.item.actions: Button {
+                    text: a.label;
+                    height: 34px;
+                    primary: i == root.item.actions.length - 1;
+                    danger: a.id == "decline";
+                    clicked => { root.action(a.id); }
+                }
+            }
+            if root.replying: HorizontalLayout {
+                spacing: Tokens.space-sm;
+                padding-top: Tokens.space-xs;
+                reply-input := GlassInput {
+                    placeholder: @tr("Write a reply…");
+                    init => { self.focus-input(); }
+                    accepted(text) => {
+                        if text != "" { root.reply(text); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    CardButton {
+                        icon: @image-url("icons/send.svg");
+                        tooltip: @tr("Send");
+                        filled: true;
+                        width: 36px;
+                        height: 36px;
+                        border-radius: 18px;
+                        clicked => {
+                            if reply-input.text != "" { root.reply(reply-input.text); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component NotificationWindow inherits Window {
+    title: "OsmoLink";
+    icon: @image-url("icons/app.png");
+    no-frame: true;
+    always-on-top: true;
+    background: transparent;
+    // Marge autour des cartes : place pour leur ombre.
+    out property <length> content-width: 392px;
+    out property <length> content-height: max(1px, stack.preferred-height);
+    width: content-width;
+    height: content-height;
+    // Rust recolle la fenêtre dans le coin quand sa hauteur change.
+    callback content-changed();
+    changed content-height => { root.content-changed(); }
+
+    in property <[PopupItem]> items;
+    callback activated(int);
+    callback action(int, string);
+    callback reply(int, string);
+    callback dismiss(int);
+    callback hover(int, bool);
+    // La fenêtre apparaît sans prendre le focus : on le demande pour écrire.
+    callback wants-focus();
+
+    stack := VerticalLayout {
+        padding: 16px;
+        padding-top: 8px;
+        spacing: Tokens.space-md;
+        alignment: end;
+        for item in root.items: PopupCard {
+            item: item;
+            activated => { root.activated(item.id); }
+            action(a) => { root.action(item.id, a); }
+            reply(t) => { root.reply(item.id, t); }
+            dismiss => { root.dismiss(item.id); }
+            hover(h) => { root.hover(item.id, h); }
+            wants-focus => { root.wants-focus(); }
+        }
+    }
+}

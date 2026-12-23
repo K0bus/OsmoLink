@@ -46,6 +46,9 @@ pub struct Settings {
     pub reduce_motion: bool,
     pub clipboard_auto: bool,
     pub show_notifications: bool,
+    /// Notifications du système (KDE, GNOME, Windows…) au lieu de celles
+    /// d'OsmoLink.
+    pub system_notifications: bool,
     pub start_hidden: bool,
     /// Dossier des fichiers reçus ; vide = dossier Téléchargements.
     pub downloads_dir: Option<PathBuf>,
@@ -65,6 +68,7 @@ impl Default for Settings {
             reduce_motion: false,
             clipboard_auto: true,
             show_notifications: true,
+            system_notifications: false,
             start_hidden: false,
             downloads_dir: None,
             filter_unknown: true,

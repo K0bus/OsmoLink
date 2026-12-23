@@ -9,6 +9,11 @@ sert de note de publication sur GitHub.
 
 ### Ajouté
 
+- Bureau : notifications propres à OsmoLink, en cartes de verre empilées dans
+  le coin de l'écran, identiques sous KDE, GNOME et Windows : clic pour ouvrir
+  la bonne page, réponse rapide, décrocher ou refuser un appel, pause au survol.
+  Le réglage « Utiliser les notifications du système » revient à celles du
+  bureau ; un bouton « Essayer » en montre une.
 - Linux : paquet `.deb` (`osmolink`) joint à chaque version et dépôt apt signé
   sur GitHub Pages, pour installer et mettre à jour OsmoLink avec `apt`.
 - Linux : la commande `osmolink-update`, installée avec `install.sh`, met
@@ -31,6 +36,9 @@ sert de note de publication sur GitHub.
   de lire les règles sans mot de passe, OsmoLink ne les lit pas et le
   propose seulement au clic sur « Autoriser » ; l'alerte disparaît dès que le
   téléphone se connecte.
+- Bureau : les notifications du système n'apparaissaient pas dès qu'elles
+  portaient une image (icône d'application, photo d'appel), soit presque
+  toujours sous Linux.
 
 ## [0.1.0] - 2026-12-21
 

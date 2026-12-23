@@ -253,6 +253,22 @@ pub fn fill(s: &mut UiState) {
     });
 }
 
+/// Exemples de notifications OsmoLink (mode démo), sans effet au clic.
+pub fn popups() {
+    use crate::platform::notify::{self, Note};
+    std::thread::spawn(|| {
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        let mut n = Note::new("Alice Martin", "On se retrouve à 19 h devant le cinéma ?");
+        n.app = "Messages".into();
+        n.reply = true;
+        notify::show(n, |_| {});
+        std::thread::sleep(std::time::Duration::from_millis(600));
+        let mut n = Note::new(crate::tr("File received"), "vacances-2026.jpg");
+        n.actions.push(("open".into(), crate::tr("Open")));
+        notify::show(n, |_| {});
+    });
+}
+
 struct Offscreen(Rc<MinimalSoftwareWindow>);
 
 impl Platform for Offscreen {

@@ -86,6 +86,19 @@ export component SettingsPage inherits Page {
                             Toggle { checked <=> Phone.show-notifications; toggled => { Phone.settings-changed(); } }
                         }
                         SettingRow {
+                            title: @tr("Use the system's notifications");
+                            description: @tr("Instead of OsmoLink's own cards in the corner of the screen.");
+                            HorizontalLayout {
+                                spacing: Tokens.space-md;
+                                alignment: end;
+                                Button { text: @tr("Try"); clicked => { Phone.test-notification(); } }
+                                VerticalLayout {
+                                    alignment: center;
+                                    Toggle { checked <=> Phone.system-notifications; toggled => { Phone.settings-changed(); } }
+                                }
+                            }
+                        }
+                        SettingRow {
                             title: @tr("Filter messages from unknown numbers");
                             description: @tr("Unknown numbers you never answered go to the Filtered tab.");
                             Toggle { checked <=> Phone.filter-unknown; toggled => { Phone.settings-changed(); Phone.set-threads-tab(Phone.threads-tab); } }
