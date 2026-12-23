@@ -3,6 +3,8 @@ name = "osmolink-desktop"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Ton téléphone Android sur ton PC, sans cloud (messages, appels, notifications, fichiers)"
+repository = "https://github.com/K0bus/OsmoLink"
 
 [dependencies]
 anyhow = "1.0.105"
@@ -38,3 +40,28 @@ bluer = { version = "0.17.4", features = ["rfcomm", "bluetoothd"] }
 mpris-server = { version = "0.11.0", features = ["tokio"] }
 zbus = { version = "6.7.0", default-features = false, features = ["tokio"] }
 libc = "0.2"
+
+# Paquet Debian/Ubuntu : « cargo deb -p osmolink-desktop » (voir docs/publier.md).
+[package.metadata.deb]
+name = "osmolink"
+maintainer = "K0bus <https://github.com/K0bus/OsmoLink>"
+copyright = "2026, K0bus et les contributeurs d'OsmoLink"
+license-file = ["../LICENSE", "0"]
+section = "utils"
+priority = "optional"
+extended-description = """\
+Relie ton téléphone Android à ton ordinateur directement, en Wi-Fi ou en \
+Bluetooth, chiffré de bout en bout : messages, appels, notifications, \
+presse-papiers, fichiers, musique et miroir d'écran. Sans compte, sans \
+serveur, sans publicité, sans pistage."""
+depends = "$auto"
+recommends = "bluez, firewalld | ufw"
+suggests = "v4l2loopback-dkms"
+assets = [
+  ["target/release/osmolink-desktop", "usr/bin/", "755"],
+  ["../packaging/linux/dev.osmolink.OsmoLink.desktop", "usr/share/applications/", "644"],
+  ["../packaging/linux/dev.osmolink.OsmoLink.metainfo.xml", "usr/share/metainfo/", "644"],
+  ["ui/icons/app.png", "usr/share/icons/hicolor/256x256/apps/dev.osmolink.OsmoLink.png", "644"],
+  # Service firewalld : « sudo firewall-cmd --permanent --add-service=osmolink ».
+  ["../packaging/linux/osmolink.firewalld.xml", "usr/lib/firewalld/services/osmolink.xml", "644"],
+]

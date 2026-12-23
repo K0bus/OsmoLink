@@ -91,7 +91,24 @@ jobs:
           d=dist/osmolink-${{ needs.prepare.outputs.version }}
           mkdir -p "$d"
           cp target/release/osmolink-desktop packaging/linux/* desktop/ui/icons/app.png LICENSE "$d/"
+          echo "${{ needs.prepare.outputs.version }}" > "$d/VERSION"
           tar -C dist -czf ${{ matrix.artifact }} "$(basename "$d")"
+      # Paquet Debian/Ubuntu (22.04 : dépend de la glibc la plus ancienne gérée).
+      # Version Debian : 0.2.0-rc.1 devient 0.2.0~rc.1 (une préversion précède la finale).
+      - name: Paquet .deb (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          version=${{ needs.prepare.outputs.version }}
+          cargo install cargo-deb --locked
+          cargo deb -p osmolink-desktop --no-build --deb-version "$(echo "$version" | sed 's/-/~/')" \
+            -o "osmolink_${version}_amd64.deb"
+          dpkg-deb -f "osmolink_${version}_amd64.deb" Depends | tee /dev/stderr | grep -q libc6 \
+            || { echo "::error::Dépendances du .deb non calculées"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: osmolink-deb
+          path: osmolink_*_amd64.deb
       - name: Archive (macOS)
         if: runner.os == 'macOS'
         run: |

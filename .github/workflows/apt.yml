@@ -1,0 +1,97 @@
+name: Dépôt apt
+
+# Quand une version (non préversion) est publiée sur GitHub, ajoute son .deb au
+# dépôt apt servi par GitHub Pages (branche gh-pages) et le signe.
+# Lancé à la main avec une étiquette, il republie le dépôt pour cette version.
+# Mise en place : docs/publier.md (clé de signature + activer GitHub Pages).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Étiquette de la version à ajouter (ex. v0.2.0)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apt-repo
+  cancel-in-progress: false
+
+jobs:
+  apt:
+    name: Publier dans le dépôt apt
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+    steps:
+      - name: Clé de signature présente
+        run: |
+          [ -n "$APT_GPG_PRIVATE_KEY" ] || { echo "::error::Secret APT_GPG_PRIVATE_KEY absent (scripts/apt-signing-key.sh)."; exit 1; }
+
+      - name: Récupérer le .deb de la version
+        run: gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'osmolink_*_amd64.deb' -D incoming
+
+      - name: Récupérer le dépôt existant (branche gh-pages)
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$url" gh-pages >/dev/null; then
+            git clone --branch gh-pages "$url" site
+          else
+            git init -b gh-pages site
+            git -C site remote add origin "$url"
+          fi
+
+      - name: Générer et signer le dépôt
+        run: |
+          echo "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          fpr=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
+          cd site
+          mkdir -p pool/main/o/osmolink dists/stable/main/binary-amd64
+          cp ../incoming/*.deb pool/main/o/osmolink/
+          # Toutes les versions restent dans pool/ : on peut revenir en arrière.
+          apt-ftparchive packages pool > dists/stable/main/binary-amd64/Packages
+          gzip -9kf dists/stable/main/binary-amd64/Packages
+          apt-ftparchive \
+            -o APT::FTPArchive::Release::Origin=OsmoLink \
+            -o APT::FTPArchive::Release::Label=OsmoLink \
+            -o APT::FTPArchive::Release::Suite=stable \
+            -o APT::FTPArchive::Release::Codename=stable \
+            -o APT::FTPArchive::Release::Architectures=amd64 \
+            -o APT::FTPArchive::Release::Components=main \
+            release dists/stable > dists/stable/Release
+          gpg --batch --yes --pinentry-mode loopback --passphrase '' --default-key "$fpr" \
+            --clearsign -o dists/stable/InRelease dists/stable/Release
+          gpg --batch --yes --pinentry-mode loopback --passphrase '' --default-key "$fpr" \
+            -abs -o dists/stable/Release.gpg dists/stable/Release
+          gpg --export "$fpr" > osmolink.gpg
+          gpg --armor --export "$fpr" > osmolink.asc
+          touch .nojekyll
+          cat > index.html <<'HTML'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>OsmoLink — dépôt apt</title>
+          <h1>OsmoLink — dépôt apt</h1>
+          <pre>
+          sudo install -d -m 0755 /etc/apt/keyrings
+          sudo curl -fsSL https://k0bus.github.io/OsmoLink/osmolink.gpg -o /etc/apt/keyrings/osmolink.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/osmolink.gpg] https://k0bus.github.io/OsmoLink stable main" \
+            | sudo tee /etc/apt/sources.list.d/osmolink.list
+          sudo apt update &amp;&amp; sudo apt install osmolink
+          </pre>
+          <p><a href="https://github.com/K0bus/OsmoLink">Code source et versions</a></p>
+          HTML
+
+      - name: Publier sur gh-pages
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Dépôt apt : ${TAG}"
+          git push origin gh-pages

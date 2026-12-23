@@ -124,9 +124,24 @@ Les fichiers sont sur la page des [versions](https://github.com/K0bus/OsmoLink/r
 (vérifiables avec `SHA256SUMS.txt`).
 
 - **Android** : `osmolink-X.Y.Z.apk`, puis F-Droid dès que l'app y est acceptée.
-- **Linux** : `osmolink-linux-x86_64.tar.gz`, décompresser puis lancer
-  `./install.sh` (`AUTOSTART=1` pour démarrer avec la session, `FIREWALL=1`
-  pour ouvrir le port).
+- **Linux, Debian / Ubuntu / Mint** : dépôt apt signé, mises à jour avec le
+  reste du système (`sudo apt upgrade`).
+
+  ```bash
+  sudo install -d -m 0755 /etc/apt/keyrings
+  sudo curl -fsSL https://k0bus.github.io/OsmoLink/osmolink.gpg -o /etc/apt/keyrings/osmolink.gpg
+  echo "deb [signed-by=/etc/apt/keyrings/osmolink.gpg] https://k0bus.github.io/OsmoLink stable main" \
+    | sudo tee /etc/apt/sources.list.d/osmolink.list
+  sudo apt update && sudo apt install osmolink
+  ```
+
+  Pour ouvrir le port avec firewalld : `sudo firewall-cmd --permanent --add-service=osmolink`.
+- **Linux, autres distributions** : `osmolink-linux-x86_64.tar.gz`, décompresser
+  puis lancer `./install.sh` (`AUTOSTART=1` pour démarrer avec la session,
+  `FIREWALL=1` pour ouvrir le port). Installe dans `~/.local` sans droits
+  administrateur. Pour mettre à jour : `osmolink-update` (`--check` pour
+  seulement vérifier). Rien ne se met à jour tout seul : la commande interroge
+  GitHub uniquement quand tu la lances, puis vérifie `SHA256SUMS.txt`.
 - **Windows** : `osmolink-windows-x86_64.zip`, puis lancer `osmolink-desktop.exe`.
   Le binaire n'est pas encore signé : SmartScreen demande « Informations
   complémentaires → Exécuter quand même ».

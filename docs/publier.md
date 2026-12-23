@@ -33,11 +33,15 @@
    ```
 
 7. Le workflow **Publication** vérifie que l'étiquette correspond à la version,
-   construit l'APK, les applications Linux, Windows et macOS, calcule
+   construit l'APK, les applications Linux (archive et `.deb`), Windows et macOS, calcule
    `SHA256SUMS.txt` et crée une version GitHub **en brouillon** avec la section
    du changelog comme note.
 8. Relire le brouillon (fichiers, note), installer l'APK et le binaire de ton
    système, puis cliquer sur **Publish release**.
+9. Publier une version (hors préversion) lance le workflow **Dépôt apt** : il
+   ajoute le `.deb` au dépôt `https://k0bus.github.io/OsmoLink` (branche
+   `gh-pages`) et le signe. Les utilisateurs d'apt la reçoivent avec
+   `apt upgrade`, ceux de l'archive avec `osmolink-update`.
 
 ## Signature de l'APK
 
@@ -68,6 +72,26 @@ utilisateurs.
 
 Sans ces secrets, le workflow publie un APK signé avec une clé de debug
 (installable, mais impossible à mettre à jour avec un APK signé plus tard).
+
+## Dépôt apt (une seule fois)
+
+1. Créer la clé de signature et l'envoyer dans le secret `APT_GPG_PRIVATE_KEY` :
+
+   ```bash
+   scripts/apt-signing-key.sh
+   ```
+
+   Même règle que pour l'APK : **sauvegarde `~/.osmolink-signing/apt-private.asc`
+   hors du PC**. Changer de clé oblige chaque utilisateur à réinstaller la clé
+   publique.
+2. Lancer une première fois le workflow **Dépôt apt** à la main (Actions →
+   Dépôt apt → Run workflow, étiquette `v0.2.0`) pour créer la branche
+   `gh-pages`.
+3. Settings → Pages → Source : branche `gh-pages`, dossier `/`.
+
+Le `.deb` se construit aussi à la main : `cargo build --release -p
+osmolink-desktop && cargo deb -p osmolink-desktop --no-build` (il faut
+`cargo install cargo-deb` et `dpkg-dev` pour calculer les dépendances).
 
 F-Droid compile et signe l'app lui-même à partir de l'étiquette. La recette est
 `packaging/fdroid/dev.osmolink.app.yml`, à proposer une fois à
