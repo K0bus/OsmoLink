@@ -19,7 +19,7 @@ image = { version = "0.25.10", default-features = false, features = ["png", "jpe
 notify-rust = { version = "4.19.0", features = ["images"] }
 open = "5.4.5"
 openh264 = "0.9.10"
-osmolink-core = { version = "0.2.0-rc.1", path = "../core" }
+osmolink-core = { version = "0.2.0", path = "../core" }
 qrcode = "0.15.0"
 rfd = "0.18.0"
 serde = { version = "1.0.230", features = ["derive"] }
