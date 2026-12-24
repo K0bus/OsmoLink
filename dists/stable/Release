@@ -1,0 +1,23 @@
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Thu, 24 Dec 2026 10:03:40 +0000
+Label: OsmoLink
+Origin: OsmoLink
+Suite: stable
+MD5Sum:
+ 4cf62568be5a42c5e54c1c32c4d527c3              140 Release
+ ce7deb709877b7d3da039641a534b17d             1141 main/binary-amd64/Packages
+ 068d5864c849310349b7187c8fe0f0fe              760 main/binary-amd64/Packages.gz
+SHA1:
+ 31d8ca7aa555bd86024e4c9e42f748c02c3541a9              140 Release
+ c70707aac931c73afa1fe09e2d08177d54f7376b             1141 main/binary-amd64/Packages
+ 2da0ecdd09abcbc022dfa219c01cc5ad08f0a447              760 main/binary-amd64/Packages.gz
+SHA256:
+ 901de05132527c75651860da16d2ea792806fef1b32139ddd67af9b9b8c374b7              140 Release
+ 3c748f93ebc5d57e309f959b291301f0f452e59af6003c4e182b274150c0c647             1141 main/binary-amd64/Packages
+ d2f7c7d74c7e1701f377646bdb6e69b46c6b9e59fbd990cda061fee3bb533eb6              760 main/binary-amd64/Packages.gz
+SHA512:
+ c30d778386e708f979cf8f1b9b169ad8db148afec80533fe0476c223a24e08ef920f51e486d74d3ab1ee18705b39ab3517b8d364440e43c84cef1a73a1205fed              140 Release
+ 67b21fa26162e6649e5a2fd3c09a6c5685f87ffba7480f82aed6f7497e29e2605cdfa6230db84a6f81bbe7c11e357d0d9ad3b7425fd226975714b554335cbfe3             1141 main/binary-amd64/Packages
+ bc8da0bd9439f8c14b309d3190c51afc7e19f1f48f8ad97ad18774c711ebe29088af4f47e10a30ac5c58704fb3ed9426f1b09da6393cd045172ffa357b65882e              760 main/binary-amd64/Packages.gz

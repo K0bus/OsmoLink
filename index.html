@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>OsmoLink — dépôt apt</title>
+<h1>OsmoLink — dépôt apt</h1>
+<pre>
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL https://k0bus.github.io/OsmoLink/osmolink.gpg -o /etc/apt/keyrings/osmolink.gpg
+echo "deb [signed-by=/etc/apt/keyrings/osmolink.gpg] https://k0bus.github.io/OsmoLink stable main" \
+  | sudo tee /etc/apt/sources.list.d/osmolink.list
+sudo apt update &amp;&amp; sudo apt install osmolink
+</pre>
+<p><a href="https://github.com/K0bus/OsmoLink">Code source et versions</a></p>
