@@ -47,6 +47,10 @@ jobs:
             git -C site remote add origin "$url"
           fi
 
+      # apt-ftparchive n'est plus fourni d'office par l'image ubuntu-latest.
+      - name: Outils apt
+        run: sudo apt-get update && sudo apt-get install -y apt-utils
+
       - name: Générer et signer le dépôt
         run: |
           echo "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
