@@ -1,0 +1,1 @@
+Un APK par architecture (22 à 30 Mo au lieu de 78 Mo), pare-feu vérifié sans mot de passe sur le PC, attente du téléphone appairé au démarrage du bureau, notifications du bureau en cartes de verre. Aussi : paquet .deb et dépôt apt pour Linux.

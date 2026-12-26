@@ -7,6 +7,8 @@ sert de note de publication sur GitHub.
 
 ## [Non publié]
 
+## [0.2.0] - 2026-12-24
+
 ### Ajouté
 
 - Bureau : notifications propres à OsmoLink, en cartes de verre empilées dans
@@ -62,5 +64,6 @@ Première version publique.
   intégrée, ouverture du pare-feu, zone de notification, thèmes clair et sombre.
 - Interface en français et en anglais.
 
-[Non publié]: https://github.com/K0bus/OsmoLink/compare/v0.1.0...HEAD
+[Non publié]: https://github.com/K0bus/OsmoLink/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/K0bus/OsmoLink/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/K0bus/OsmoLink/releases/tag/v0.1.0

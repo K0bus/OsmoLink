@@ -4550,7 +4550,7 @@ dependencies = [
 
 [[package]]
 name = "osmolink-core"
-version = "0.2.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "ciborium",
@@ -4577,7 +4577,7 @@ dependencies = [
 
 [[package]]
 name = "osmolink-desktop"
-version = "0.2.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "arboard",
@@ -4609,7 +4609,7 @@ dependencies = [
 
 [[package]]
 name = "osmolink_bridge"
-version = "0.2.0-rc.1"
+version = "0.2.0"
 dependencies = [
  "android_logger",
  "anyhow",

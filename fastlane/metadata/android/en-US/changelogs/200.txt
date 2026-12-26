@@ -1,0 +1,1 @@
+One APK per architecture (22 to 30 MB instead of 78 MB), desktop firewall checked without a password, the desktop waits for the paired phone at startup, glass-card desktop notifications. Also: .deb package and apt repository for Linux.
