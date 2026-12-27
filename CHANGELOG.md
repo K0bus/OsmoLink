@@ -7,6 +7,11 @@ sert de note de publication sur GitHub.
 
 ## [Non publié]
 
+### Ajouté
+
+- Linux (Fedora, Nobara) : paquet RPM `osmolink` et dépôt COPR, pour installer
+  et mettre à jour OsmoLink avec `dnf` (`sudo dnf copr enable k0bus/osmolink`).
+
 ## [0.2.0] - 2026-12-24
 
 ### Ajouté

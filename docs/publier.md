@@ -41,7 +41,9 @@
 9. Publier une version (hors préversion) lance le workflow **Dépôt apt** : il
    ajoute le `.deb` au dépôt `https://k0bus.github.io/OsmoLink` (branche
    `gh-pages`) et le signe. Les utilisateurs d'apt la reçoivent avec
-   `apt upgrade`, ceux de l'archive avec `osmolink-update`.
+   `apt upgrade`, ceux de l'archive avec `osmolink-update`. Le workflow
+   **COPR** fait de même pour Fedora : il demande à COPR de construire le RPM
+   (`packaging/rpm/osmolink.spec`) à partir de l'étiquette.
 
 ## Signature de l'APK
 
@@ -92,6 +94,35 @@ Sans ces secrets, le workflow publie un APK signé avec une clé de debug
 Le `.deb` se construit aussi à la main : `cargo build --release -p
 osmolink-desktop && cargo deb -p osmolink-desktop --no-build` (il faut
 `cargo install cargo-deb` et `dpkg-dev` pour calculer les dépendances).
+
+## Dépôt COPR / RPM (une seule fois)
+
+Le RPM reconditionne le binaire de la version GitHub (somme SHA-256 vérifiée),
+sans recompiler : COPR n'a pas de réseau pendant la construction. Le spec est
+`packaging/rpm/osmolink.spec` ; `version.py` y met la version (une préversion
+`0.2.0-rc.1` donne `0.2.0~rc.1`). `.copr/Makefile` fabrique le SRPM (étape qui,
+elle, a le réseau).
+
+1. Créer un compte sur [COPR](https://copr.fedorainfracloud.org) (compte
+   Fedora), puis copier le bloc `[copr-cli]` de
+   <https://copr.fedorainfracloud.org/api/> dans `~/.config/copr`.
+2. Créer le projet et envoyer le jeton dans le secret `COPR_CONFIG` :
+
+   ```bash
+   scripts/copr-setup.sh
+   ```
+
+   Le nom d'utilisateur COPR est lu dans `~/.config/copr` : s'il diffère de
+   `k0bus`, adapter les commandes `dnf copr enable` du README.
+3. Le jeton **expire au bout de 180 jours** : en générer un autre sur la même
+   page, puis `scripts/copr-setup.sh --secrets`.
+4. Première construction : Actions → COPR → Run workflow (étiquette d'une
+   version stable déjà publiée, ex. `v0.2.0`). Ensuite, chaque version stable
+   publiée lance le workflow toute seule.
+
+Vérifier le spec en local (conteneur Fedora) : télécharger les sources avec
+`make -f .copr/Makefile srpm outdir=/tmp/srpm`, puis `rpmbuild --rebuild` et
+`rpmlint` sur le résultat.
 
 ## F-Droid
 
