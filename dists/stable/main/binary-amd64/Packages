@@ -22,3 +22,27 @@ Description: Ton téléphone Android sur ton PC, sans cloud (messages, appels,
  presse-papiers, fichiers, musique et miroir d'écran. Sans compte, sans
  serveur, sans publicité, sans pistage.
 
+Package: osmolink
+Architecture: amd64
+Version: 0.2.0
+Priority: optional
+Section: utils
+Maintainer: K0bus <https://github.com/K0bus/OsmoLink>
+Installed-Size: 47455
+Depends: libc6 (>= 2.35), libdbus-1-3 (>= 1.9.14), libfontconfig1 (>= 2.12.6), libstdc++6 (>= 5), libxkbcommon0 (>= 0.5.0)
+Recommends: bluez, firewalld | ufw
+Suggests: v4l2loopback-dkms
+Filename: pool/main/o/osmolink/osmolink_0.2.0_amd64.deb
+Size: 13103616
+MD5sum: 78c315b5034ef2d257ba67defbd7c398
+SHA1: f8bbb009f5a60e15c29762044c0524fee36f1c43
+SHA256: b8343f7a1ad7e42a909dae7aff26f483c850040c8e81ee71333e41ae7fc12deb
+SHA512: f89d5999444d0c3f01aab1c2b20cfd6450121e1d0b79b437374499a87a9da81e291bf85359ebd40dcb9922cb9610d352f469b4126e080b320e68af0775e43e37
+Homepage: https://github.com/K0bus/OsmoLink
+Description: Ton téléphone Android sur ton PC, sans cloud (messages, appels,
+ notifications, fichiers)
+ Relie ton téléphone Android à ton ordinateur directement, en Wi-Fi ou en
+ Bluetooth, chiffré de bout en bout : messages, appels, notifications,
+ presse-papiers, fichiers, musique et miroir d'écran. Sans compte, sans
+ serveur, sans publicité, sans pistage.
+
