@@ -140,6 +140,15 @@ Les fichiers sont sur la page des [versions](https://github.com/K0bus/OsmoLink/r
   Le `.deb` seul est aussi sur la page des versions (`sudo apt install ./osmolink_X.Y.Z_amd64.deb`),
   sans mise à jour automatique. Avec firewalld, le service est fourni :
   `sudo firewall-cmd --permanent --add-service=osmolink && sudo firewall-cmd --reload`.
+- **Linux, Fedora / Nobara (x86_64)** : dépôt COPR, mises à jour avec `dnf upgrade`.
+
+  ```bash
+  sudo dnf copr enable k0bus/osmolink
+  sudo dnf install osmolink
+  ```
+
+  Avec firewalld, le service est fourni :
+  `sudo firewall-cmd --permanent --add-service=osmolink && sudo firewall-cmd --reload`.
 - **Linux, autres distributions (x86_64)** : `osmolink-linux-x86_64.tar.gz`
   (`curl` requis pour les mises à jour).
 

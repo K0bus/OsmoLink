@@ -1,0 +1,50 @@
+name: COPR
+
+# Quand une version (non préversion) est publiée sur GitHub, demande à COPR de
+# construire le paquet RPM (packaging/rpm/osmolink.spec) pour Fedora.
+# Lancé à la main avec une étiquette, il relance la construction de cette version.
+# Mise en place : scripts/copr-setup.sh (voir docs/publier.md).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Étiquette de la version à construire (ex. v0.2.0)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copr
+  cancel-in-progress: false
+
+jobs:
+  copr:
+    name: Construire le RPM sur COPR
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+    steps:
+      - name: Jeton COPR présent
+        run: |
+          [ -n "$COPR_CONFIG" ] || { echo "::error::Secret COPR_CONFIG absent (scripts/copr-setup.sh)."; exit 1; }
+
+      - name: Installer copr-cli
+        run: pipx install copr-cli
+
+      - name: Construire
+        run: |
+          install -d -m 700 ~/.config
+          ( umask 077; printf '%s\n' "$COPR_CONFIG" > ~/.config/copr )
+          owner=$(sed -n 's/^username *= *//p' ~/.config/copr)
+          # Le SRPM est fabriqué par .copr/Makefile à partir de l'étiquette ;
+          # copr-cli attend la fin de la construction et échoue si elle échoue.
+          copr-cli buildscm "$owner/osmolink" \
+            --clone-url "https://github.com/${GITHUB_REPOSITORY}" \
+            --commit "$TAG" --type git --method make_srpm \
+            --spec packaging/rpm/osmolink.spec

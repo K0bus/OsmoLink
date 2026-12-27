@@ -23,6 +23,7 @@ PLACES = [
     ("android/rust/Cargo.toml", r'(\[package\][^\[]*?\nversion = ")([^"]+)(")'),
     ("android/rust/Cargo.toml", r'(osmolink-core = \{ version = ")([^"]+)(")'),
     ("desktop/Cargo.toml", r'(osmolink-core = \{ version = ")([^"]+)(")'),
+    ("packaging/rpm/osmolink.spec", r"(%global upstream_version )([^\n]+)(\n)"),
     ("android/pubspec.yaml", r"(\nversion: )([^+\s]+)(\+)"),
     ("android/lib/features/settings/ui/settings_screen.dart", r"(t\.version\(')([^']+)('\))"),
     ("packaging/linux/dev.osmolink.OsmoLink.metainfo.xml", r'(<release version=")([^"]+)(")'),
